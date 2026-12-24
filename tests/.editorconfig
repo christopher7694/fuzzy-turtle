@@ -1,0 +1,3 @@
+[*.cs]
+# Public test classes and methods don't need XML documentation.
+dotnet_diagnostic.CS1591.severity = none
