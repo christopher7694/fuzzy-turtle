@@ -8,11 +8,12 @@ on:
 permissions:
   contents: read
 
+env:
+  Configuration: Release
+
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      Configuration: Release
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -24,3 +25,24 @@ jobs:
       - run: dotnet build --no-restore
       - run: dotnet format --verify-no-changes --no-restore
       - run: dotnet test --no-build --minimum-expected-tests 1
+
+  codeql:
+    name: CodeQL (C#)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
+        with:
+          global-json-file: global.json
+      - uses: github/codeql-action/init@1ae25a2e63a270ed588caaa7e9f2d4e9e29179c2 # v4
+        with:
+          languages: csharp
+          build-mode: manual
+      - run: dotnet restore --locked-mode
+      - run: dotnet build --no-restore
+      - uses: github/codeql-action/analyze@1ae25a2e63a270ed588caaa7e9f2d4e9e29179c2 # v4
