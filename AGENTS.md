@@ -1,0 +1,123 @@
+# Working on FuzzyTurtle
+
+## Scope and review
+
+- Default to one independently reviewable change per topic. Give it its own
+  session, worktree, feature branch, and PR. Continue revisions in the
+  same thread.
+- Keep changes focused on the request. Work in small, easy-to-follow steps.
+- Explain meaningful design choices and trade-offs in plain language. Say
+  why your recommendation fits the problem and which alternatives merit
+  consideration. Discuss significant API or architectural decisions with
+  the user before implementing them.
+- Prefer code that's easy to understand, test, and maintain. Introduce
+  abstractions and dependencies only when they solve a concrete problem.
+  Add or update xUnit tests when behavior changes.
+- Keep future product plans out of public documentation.
+
+### Follow-up work
+
+As you work, look for opportunities to simplify code, improve performance,
+or address other problems. When a worthwhile improvement falls outside the
+request, track it in GitHub and leave it out of the current change.
+
+Check GitHub for an existing issue first. For each distinct, untracked
+problem, file a narrowly scoped issue with a specific title. Identify the
+affected code, describe what you observed and why it matters, and suggest
+how to verify the improvement.
+
+Tell the user what you noticed and link to the new or existing issue.
+If you can't file an issue, explain why and provide a draft instead.
+
+## Writing
+
+Apply these rules to all natural-language text you write or edit, including
+replies, documentation, comments, commit messages, and PR descriptions.
+
+When editing for style, preserve meaning, behavior, required content, and
+format. Leave unrelated text unchanged. If a style rule conflicts with
+another requirement, set it aside only for the affected text.
+
+Do not use em dashes (U+2014). Preserve them only where exact quotations,
+citations, or other fixed content require them.
+
+Follow these guidelines unless doing so would be impractical or make the
+text less clear.
+
+### Explain the point
+
+- Lead with the answer, result, or main point. State it directly. Omit
+  contrasts that add no information.
+- Match the language to the reader's knowledge. Include what they need to
+  understand the result, evaluate the reasoning, and decide what to do
+  next. Omit details that serve none of these purposes.
+- Give context before details that depend on it. Repeat context only when
+  it helps the reader follow the current point.
+- Distinguish facts, assumptions, and recommendations. Explain how the
+  evidence supports your conclusions and where uncertainty matters. When
+  explaining a system or process, show how its parts interact to produce
+  the result.
+- Be specific where the evidence allows. Do not invent details or imply
+  stronger relationships than the evidence supports. Keep conditions,
+  exceptions, and negations close to what they qualify.
+
+### Make the text easy to follow
+
+- Use familiar, precise words. Avoid unnecessary jargon, idioms, and
+  figurative language. Use technical terms consistently and explain them
+  briefly when needed.
+- Use direct verbs and make timing clear. Prefer active voice unless passive
+  voice makes the action or result clearer.
+- Prefer short, complete sentences. Do not split closely related ideas
+  merely to shorten them. Break up dense strings of nouns and make pronoun
+  references clear.
+- Keep paragraphs short and focused. Use formatting when it helps readers
+  find or understand information. Keep reasoning in prose when headings,
+  lists, or tables would interrupt it.
+- Use parallel structure for related items. Compare options using the same
+  criteria in the same order.
+- Write instructions as direct commands. Put prerequisites before actions.
+  Separate steps when combining them could obscure the order, conditions,
+  or consequences.
+
+### Review style edits
+
+Change wording only when it improves understanding. Cut filler and repetition
+without losing necessary detail or reasoning. Check for missing logical steps,
+unclear references, and unstated assumptions. Verify that facts, conditions,
+relationships, and the strength of each claim remain unchanged.
+
+## Working with the repository
+
+- For C# edits, follow the applicable `.editorconfig` files, including Allman
+  braces. Treat warnings as errors. Consult `Directory.Build.props`,
+  `Directory.Build.rsp`, and `CodeMetricsConfig.txt` when diagnosing build
+  or code metric failures.
+- Address the cause of build, analyzer, and test failures. Before weakening
+  a check or suppressing a diagnostic, discuss the change with the user.
+- Keep restore in locked mode except when intentionally updating dependencies.
+  Manage versions in `Directory.Packages.props`. Follow `README.md` to refresh
+  lockfiles and review the resulting `packages.lock.json` diffs.
+
+## Verification
+
+Match verification to the scope and risk of the change.
+
+- For changes to code, dependencies, or the build, run the `build` job's
+  `run` steps from `.github/workflows/ci.yml` locally in order. Work from
+  the repository root using the SDK selected by `global.json` and the
+  workflow's environment settings.
+- For documentation-only changes, check the affected content, references,
+  and formatting.
+
+Before recommending a merge, confirm that CI and CodeQL passed on the
+latest PR commit. Leave merging to the user unless explicitly asked.
+
+## Reporting changes
+
+Summarize what changed and why. Highlight decisions, assumptions, limitations,
+and anything that warrants the user's attention during review. Report what
+you verified and any failures. Explain why you skipped any relevant checks.
+
+Match the depth of the explanation to the significance of the change.
+Keep routine implementation details brief.
