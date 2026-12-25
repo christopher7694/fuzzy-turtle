@@ -5,6 +5,8 @@
 - Default to one independently reviewable change per topic. Give it its own
   session, worktree, feature branch, and PR. Continue revisions in the
   same thread.
+- Name feature branches `<github-username>/<short-descriptive-name>`.
+  Use lowercase words separated by hyphens for the descriptive part.
 - Keep changes focused on the request. Work in small, easy-to-follow steps.
 - Explain meaningful design choices and trade-offs in plain language. Say
   why your recommendation fits the problem and which alternatives merit
