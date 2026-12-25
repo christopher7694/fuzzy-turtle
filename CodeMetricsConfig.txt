@@ -1,0 +1,19 @@
+# Maximum cyclomatic complexity. The SDK default is 25 for methods only.
+CA1502(Method): 20
+# Optional scopes have no SDK default. Replace <max> before uncommenting.
+# CA1502(Assembly): <max>
+# CA1502(Namespace): <max>
+# CA1502(Type): <max>
+# CA1502(Field): <max>
+# CA1502(Property): <max>
+# CA1502(Event): <max>
+
+# Minimum maintainability index. The SDK default is 10 for each active scope.
+CA1505(Method): 15
+CA1505(Type): 15
+CA1505(Field): 15
+CA1505(Property): 15
+CA1505(Event): 15
+# Optional scopes have no SDK default. Replace <min> before uncommenting.
+# CA1505(Assembly): <min>
+# CA1505(Namespace): <min>
