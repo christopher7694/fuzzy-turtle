@@ -16,7 +16,19 @@ internal sealed class Holding(Request request)
 {
     internal Request Request => request;
 
-    internal int Shares
+    internal decimal Proceeds
+    {
+        get; private set;
+    }
+
+    internal int Shares => Closed ? 0 : Filled;
+
+    private bool Closed
+    {
+        get; set;
+    }
+
+    internal int Filled
     {
         get; private set;
     }
@@ -36,12 +48,19 @@ internal sealed class Holding(Request request)
         get; set;
     }
 
-    internal int Pending => Cancelled ? 0 : request.Shares - Shares;
+    internal int Pending => Cancelled ? 0 : request.Shares - Filled;
     internal decimal Committed => Pending * request.Limit + (Shares == 0 && !Cancelled ? CashBook.Fee : 0);
+
+    internal void Close(decimal proceeds)
+    {
+        Closed = true;
+        Cancelled = true;
+        Proceeds = proceeds;
+    }
 
     internal void Apply(int shares, decimal debit)
     {
-        Shares += shares;
+        Filled += shares;
         Cost += debit;
     }
 }
@@ -122,6 +141,17 @@ internal sealed class CashBook
         }
 
         holding.Cancelled = true;
+    }
+
+    internal void Close(string owner, decimal bid)
+    {
+        // In this simulation the exit cancels any unfilled entry balance atomically.
+        Holding holding = holdings[owner];
+        ArgumentOutOfRangeException.ThrowIfLessThan(bid, Fee);
+        ArgumentOutOfRangeException.ThrowIfZero(holding.Shares);
+        decimal proceeds = holding.Shares * bid - Fee;
+        Cash += new Money(proceeds, Currency.USD);
+        holding.Close(proceeds);
     }
 
     internal void Fill(Execution fill)
