@@ -25,6 +25,8 @@ jobs:
       - run: dotnet build --no-restore
       - run: dotnet format --verify-no-changes --no-restore
       - run: dotnet test --no-build --minimum-expected-tests 1
+      - run: dotnet tool restore
+      - run: dotnet stryker --output artifacts/stryker --skip-version-check
 
   codeql:
     name: CodeQL (C#)
