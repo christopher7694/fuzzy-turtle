@@ -17,6 +17,31 @@
   Add or update xUnit tests when behavior changes.
 - Keep future product plans out of public documentation.
 
+### Authorized autonomous sessions
+
+When the user explicitly delegates a milestone, work through small PRs until
+the milestone is usable or a decision requires the user. Stay within the
+agreed scope and session. Reuse the active worktree for consecutive topics
+only when it is clean. Start each branch from the latest main.
+
+- Record the goal, boundaries and stopping point in the private project.
+  Track each change in an issue or private draft. After each PR and before
+  pausing, update the record with links, verification, open questions and
+  the next step. Include any delegated work, its owner and its status.
+- Make routine, reversible choices independently. Bring significant design
+  commitments, changes to quality requirements and decisions that depend
+  on user preferences back to the user. Continue independent work meanwhile.
+- Use offline examples and synthetic or authorized local data. Leave all
+  purchases, possible charges, financial exposure, real funds and access
+  to live brokerage systems to the user. This includes read-only access.
+- If the user explicitly authorizes merging, review the diff, complete local
+  verification and confirm CI and CodeQL passed on the latest PR commit.
+  Respect branch protections and unresolved reviews. Verify the merge on
+  main before continuing.
+
+On resumption, check the handoff against GitHub and the working tree.
+Session-specific authority does not carry over to a new session.
+
 ### Long-term planning
 
 Use the repository owner's private FuzzyTurtle GitHub Project to track
