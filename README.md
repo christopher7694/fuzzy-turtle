@@ -23,14 +23,20 @@ dotnet format --verify-no-changes --no-restore
 dotnet test --no-build
 ```
 
-Run the [primitive tests](tests/FuzzyTurtle.Finance.Primitives.Tests)
-with coverage and check whether they detect changes introduced by Stryker.
-The reports go under `artifacts/test` and `artifacts/stryker`.
+To collect code coverage under `artifacts/test`, run
 
 ```sh
 dotnet test --coverage --coverage-output-format cobertura
+```
+
+CI runs [Stryker](stryker-config.json) at the Complete mutation level after
+the tests pass. A mutation score below 100% fails the build. To run the
+same check locally and inspect the HTML and JSON reports under
+`artifacts/stryker/reports`, run
+
+```sh
 dotnet tool restore
-dotnet stryker --test-runner mtp --target-framework net11.0 --output artifacts/stryker --reporter cleartext --reporter json
+dotnet stryker --output artifacts/stryker --skip-version-check
 ```
 
 After changing dependencies in `Directory.Packages.props`, run
