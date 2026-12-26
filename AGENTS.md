@@ -17,6 +17,34 @@
   Add or update xUnit tests when behavior changes.
 - Keep future product plans out of public documentation.
 
+### Long-term planning
+
+Use the repository owner's private FuzzyTurtle GitHub Project to track
+questions, research, ideas and decisions across sessions. Check the project,
+issues, discussions and relevant decision records before adding an item.
+Update the existing item when one covers the same question.
+
+Address blockers for the current request now. For important work that can
+wait, record when it will matter and what evidence would settle it. Review
+those items when their milestone or trigger comes up. Keep unrelated work
+out of the current change.
+
+- Start an uncertain idea as a private project draft. Describe the problem,
+  why it matters and the next useful experiment. Keep its ID as it evolves.
+- Use public GitHub Discussions for open technical questions that would
+  benefit from outside input. Track concrete work in issues. Link related
+  discussions, issues and PRs in the project.
+- Record the outcome and rationale when deciding, deferring or discarding
+  an idea. Keep the history and say what would justify revisiting it.
+  Document accepted architectural decisions in `docs/decisions` when
+  suitable for publication. Track implementation separately.
+
+Review the entire text before sharing anything publicly. Use synthetic
+examples. Keep private plans and personal details out of public issues,
+discussions and PRs. Never put secrets or raw account records in GitHub.
+If project access is unavailable, give the user a draft and explain what
+remains untracked. Do not publish private material as a fallback.
+
 ### Follow-up work
 
 As you work, look for opportunities to simplify code, improve performance,
@@ -24,9 +52,10 @@ or address other problems. When a worthwhile improvement falls outside the
 request, track it in GitHub and leave it out of the current change.
 
 Check GitHub for an existing issue first. For each distinct, untracked
-problem, file a narrowly scoped issue with a specific title. Identify the
-affected code, describe what you observed and why it matters, and suggest
-how to verify the improvement.
+problem suitable for public review, file a narrowly scoped issue with a
+specific title and add it to the project. Identify the affected code,
+describe what you observed and why it matters, and suggest how to verify
+the improvement.
 
 Tell the user what you noticed and link to the new or existing issue.
 If you can't file an issue, explain why and provide a draft instead.
