@@ -1,8 +1,8 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/FuzzyTurtle/FuzzyTurtle.csproj" />
+    <Project Path="src/FuzzyTurtle.Finance.Primitives/FuzzyTurtle.Finance.Primitives.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/FuzzyTurtle.Tests/FuzzyTurtle.Tests.csproj" />
+    <Project Path="tests/FuzzyTurtle.Finance.Primitives.Tests/FuzzyTurtle.Finance.Primitives.Tests.csproj" />
   </Folder>
 </Solution>
