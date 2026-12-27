@@ -5,6 +5,17 @@ namespace FuzzyTurtle.Lab.Tests;
 
 public sealed class RuleReplayTests
 {
+    [Fact]
+    public void ReportIncludesEachRuleAndTheCombinedRunInPriorityOrder()
+    {
+        string report = RuleReplay.Render(new(25, 5, Bars));
+        int trend = report.IndexOf("<td>Trend</td>", StringComparison.Ordinal);
+        int breakout = report.IndexOf("<td>Breakout</td>", StringComparison.Ordinal);
+        int reversion = report.IndexOf("<td>Reversion</td>", StringComparison.Ordinal);
+        int combined = report.IndexOf("<td>Combined</td>", StringComparison.Ordinal);
+        Assert.True(trend >= 0 && trend < breakout && breakout < reversion && reversion < combined);
+    }
+
     private static readonly Bar[] Bars =
     [
         new(10, 10), new(10, 10), new(10, 10), new(10, 12),

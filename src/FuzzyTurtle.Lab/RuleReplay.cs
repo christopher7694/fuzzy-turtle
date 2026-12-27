@@ -22,8 +22,6 @@ internal sealed record RuleRun(string Name, decimal Cash, decimal Equity, List<R
 
 internal static class RuleReplay
 {
-    private static readonly Rule[] Rules = [Rule.Trend, Rule.Breakout, Rule.Reversion];
-
     // Index is the completed session. Breakout compares against three earlier closes.
     internal static bool Target(Rule rule, IReadOnlyList<Bar> bars, int index, bool held)
     {
@@ -109,8 +107,9 @@ internal static class RuleReplay
 
     internal static string Render(RuleExperiment experiment)
     {
-        List<RuleRun> runs = [.. Rules.Select(rule => Run(experiment, [rule], rule.ToString()))];
-        runs.Add(Run(experiment, Rules, "Combined"));
+        Rule[] rules = [Rule.Trend, Rule.Breakout, Rule.Reversion];
+        List<RuleRun> runs = [.. rules.Select(rule => Run(experiment, [rule], rule.ToString()))];
+        runs.Add(Run(experiment, rules, "Combined"));
         StringBuilder html = new("""
             <!doctype html><html lang="en"><meta charset="utf-8"><title>Strategy replay</title>
             <style>body{font:16px/1.5 system-ui;max-width:950px;margin:40px auto;padding:16px;color:#17383b}
