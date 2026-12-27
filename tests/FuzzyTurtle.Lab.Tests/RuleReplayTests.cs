@@ -72,6 +72,30 @@ public sealed class RuleReplayTests
     }
 
     [Fact]
+    public void SignalsRespectEqualityAndTheOldestObservation()
+    {
+        Bar[] rising = [new(10, 10), new(10, 11), new(10, 12), new(10, 13)];
+        Assert.False(RuleReplay.Target(Rule.Trend, rising, 0, false));
+        Assert.True(RuleReplay.Target(Rule.Breakout, rising, 3, false));
+        Assert.True(RuleReplay.Target(Rule.Trend, rising, 3, false));
+        Assert.False(RuleReplay.Target(Rule.Reversion, rising, 3, false));
+        Bar[] falling = [new(10, 14), new(10, 13), new(10, 12), new(10, 11)];
+        Assert.True(RuleReplay.Target(Rule.Reversion, falling, 3, false));
+        Assert.False(RuleReplay.Target(Rule.Breakout, falling, 3, true));
+    }
+
+    [Fact]
+    public void UnfundedAndHeldSignalsHaveDistinctTraceEntries()
+    {
+        RuleExperiment experiment = new(25, 5, Bars);
+        RuleRun run = RuleReplay.Run(experiment, [Rule.Trend, Rule.Breakout, Rule.Reversion], "Combined");
+        Assert.Equal(new RuleStep(4, Rule.Breakout, true, "Insufficient cash", 11), run.Steps.Single(
+            s => s.Session == 4 && s.Rule == Rule.Breakout));
+        Assert.Contains(new RuleStep(5, Rule.Trend, true, "Hold", 11), run.Steps);
+        Assert.Contains(new RuleStep(6, Rule.Trend, false, "Sell", 18), run.Steps);
+    }
+
+    [Fact]
     public void EntryRequiresTheFeeAndAllowsAnExactCashMatch()
     {
         Rule[] rules = [Rule.Trend];
