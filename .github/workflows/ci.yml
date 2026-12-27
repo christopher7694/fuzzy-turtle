@@ -26,7 +26,20 @@ jobs:
       - run: dotnet format --verify-no-changes --no-restore
       - run: dotnet test --no-build --minimum-expected-tests 1
       - run: dotnet tool restore
-      - run: dotnet stryker --output artifacts/stryker --skip-version-check
+      - name: Run mutation tests
+        run: |
+          dotnet stryker --output artifacts/stryker --skip-version-check || {
+            python3 - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(next(Path('artifacts/stryker').rglob('mutation-report.json')).read_text())
+          for name, file in report['files'].items():
+              for mutant in file['mutants']:
+                  if mutant['status'] in ('Survived', 'NoCoverage'):
+                      print(name, mutant['id'], mutant['location'], mutant['mutatorName'], mutant.get('replacement'))
+          PY
+            exit 1
+          }
 
   codeql:
     name: CodeQL (C#)
