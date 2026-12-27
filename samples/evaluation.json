@@ -1,0 +1,28 @@
+{
+  "Experiment": {
+    "Cash": 35,
+    "Reserve": 10,
+    "Bars": [
+      { "Open": 10, "Close": 10 },
+      { "Open": 10, "Close": 10.5 },
+      { "Open": 10.5, "Close": 11 },
+      { "Open": 11, "Close": 12 },
+      { "Open": 12.2, "Close": 13 },
+      { "Open": 13.1, "Close": 14 },
+      { "Open": 14, "Close": 12 },
+      { "Open": 12, "Close": 10 },
+      { "Open": 10, "Close": 9 },
+      { "Open": 9, "Close": 10 },
+      { "Open": 10, "Close": 11 },
+      { "Open": 11, "Close": 12 },
+      { "Open": 12, "Close": 11 },
+      { "Open": 11, "Close": 10 },
+      { "Open": 10, "Close": 11 },
+      { "Open": 11, "Close": 13 },
+      { "Open": 13, "Close": 12 },
+      { "Open": 12, "Close": 12.5 }
+    ]
+  },
+  "HoldoutStart": 10,
+  "MinimumExcess": 0
+}
