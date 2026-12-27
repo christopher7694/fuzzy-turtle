@@ -5,6 +5,11 @@ Edit a copy of [rules.json](rules.json) to change the starting cash, reserve
 or daily open and close prices. Choose a new output filename each time.
 The report compares each rule alone with all three in one account. Expand
 each run to inspect decisions and fills.
+The summary includes total fees and maximum drawdown in USD and percent.
+The expanded run includes equity at each close, starting with the initial cash.
+Drawdown measures the decline from the running peak. The largest USD and
+percentage declines can occur at different times. Intraday moves and final
+liquidation costs are excluded.
 
 ## Rules
 

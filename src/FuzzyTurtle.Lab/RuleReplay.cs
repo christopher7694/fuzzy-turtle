@@ -18,7 +18,12 @@ internal sealed record RuleTrade(int Session, Rule Rule, int Shares, decimal Pri
 
 internal sealed record RuleStep(int Session, Rule Rule, bool Target, string Outcome, decimal Cash);
 
-internal sealed record RuleRun(string Name, decimal Cash, decimal Equity, List<RuleTrade> Trades, List<RuleStep> Steps);
+internal sealed record RuleRun(string Name, decimal Cash, decimal Equity, List<RuleTrade> Trades,
+    List<RuleStep> Steps, List<EquityPoint> EquityPath)
+{
+    internal decimal Fees => Trades.Sum(t => t.Fee);
+    internal Drawdown Drawdown => EquityMetrics.MaxDrawdown(EquityPath);
+}
 
 internal static class RuleReplay
 {
@@ -61,6 +66,7 @@ internal static class RuleReplay
         List<RuleTrade> trades = [];
         List<RuleStep> steps = [];
         decimal cash = experiment.Cash;
+        List<EquityPoint> equityPath = [new(firstSession - 1, cash)];
         for (int day = firstSession; day < experiment.Bars.Length; day++)
         {
             decimal open = experiment.Bars[day].Open;
@@ -101,10 +107,11 @@ internal static class RuleReplay
                     steps.Add(new RuleStep(day, rule, true, "Buy", cash));
                 }
             }
+
+            equityPath.Add(new EquityPoint(day, cash + holdings.Count * experiment.Bars[day].Close));
         }
 
-        decimal equity = cash + holdings.Count * experiment.Bars[^1].Close;
-        return new RuleRun(name, cash, equity, trades, steps);
+        return new RuleRun(name, cash, equityPath[^1].Equity, trades, steps, equityPath);
     }
 
     internal static string Render(RuleExperiment experiment)
@@ -123,11 +130,14 @@ internal static class RuleReplay
             <p>Trend holds above the three-close average. Breakout enters above the previous
             three closes and exits below their minimum. Reversion holds below the three-close average.
             Exits precede entries. Entries follow the order Trend, Breakout, Reversion.</p>
-            <table><tr><th>Run</th><th>Cash</th><th>Equity</th><th>Gain</th><th>Fills</th></tr>
+            <p>Equity is marked at each close. Drawdown uses the starting cash and running close peak.
+            Intraday moves and final liquidation costs are excluded.</p>
+            <table><tr><th>Run</th><th>Cash</th><th>Equity</th><th>Gain</th><th>Fills</th><th>Fees</th><th>Max drawdown</th></tr>
             """);
         foreach (RuleRun run in runs)
         {
-            html.Append(Invariant($"<tr><td>{run.Name}</td><td>{run.Cash}</td><td>{run.Equity}</td><td>{run.Equity - experiment.Cash}</td><td>{run.Trades.Count}</td></tr>"));
+            Drawdown drawdown = run.Drawdown;
+            html.Append(Invariant($"<tr><td>{run.Name}</td><td>{run.Cash}</td><td>{run.Equity}</td><td>{run.Equity - experiment.Cash}</td><td>{run.Trades.Count}</td><td>{run.Fees}</td><td>{drawdown.Amount} ({drawdown.Fraction * 100:0.00}%)</td></tr>"));
         }
 
         html.Append("</table>");
@@ -143,6 +153,12 @@ internal static class RuleReplay
             foreach (RuleTrade trade in run.Trades)
             {
                 html.Append(Invariant($"<tr><td>{trade.Session}</td><td>{trade.Rule}</td><td>{trade.Shares}</td><td>{trade.Price}</td><td>{trade.Fee}</td></tr>"));
+            }
+
+            html.Append("</table><h3>Close-marked equity</h3><table><tr><th>Session</th><th>Equity</th></tr>");
+            foreach (EquityPoint point in run.EquityPath)
+            {
+                html.Append(Invariant($"<tr><td>{point.Session}</td><td>{point.Equity}</td></tr>"));
             }
 
             html.Append("</table></details></section>");

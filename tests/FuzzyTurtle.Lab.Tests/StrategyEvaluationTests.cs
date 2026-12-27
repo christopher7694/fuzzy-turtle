@@ -105,6 +105,8 @@ public sealed class StrategyEvaluationTests
         Assert.Contains("Selected: Trend. Ending equity: 88 USD.", report, StringComparison.Ordinal);
         Assert.Contains("Benchmark: 86 USD. Excess: 2 USD.", report, StringComparison.Ordinal);
         Assert.Contains("Meets threshold: True.", report, StringComparison.Ordinal);
+        Assert.Contains("Fees: 2 USD. Maximum close drawdown: 12 USD\n", report.Replace("\r\n", "\n", StringComparison.Ordinal), StringComparison.Ordinal);
+        Assert.Contains("(12.00%).", report, StringComparison.Ordinal);
         Assert.Contains("The benchmark buys one share at the first holdout open if cash permits, pays the entry fee, ", report, StringComparison.Ordinal);
         Assert.Contains("and marks it at the final close. Both results exclude a final liquidation fee. ", report, StringComparison.Ordinal);
         Assert.Contains("This comparison alone does not establish statistical significance or readiness for deployment.</p></html>", report, StringComparison.Ordinal);
