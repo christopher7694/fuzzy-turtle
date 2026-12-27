@@ -30,9 +30,23 @@ public sealed class ProgramTests
         Assert.Contains("costs and proceeds include fees", html, StringComparison.Ordinal);
         Assert.Contains("<tr><td>Timer</td><td>Y</td><td>0</td><td>5</td><td>298.50</td><td>291.50</td><td>9.75</td><td>-7.00</td></tr>", html, StringComparison.Ordinal);
         Assert.Contains("Back to comparison", html, StringComparison.Ordinal);
+        Assert.Contains("Follow orders and cash", html, StringComparison.Ordinal);
+        Assert.Contains("<tr><td>2</td><td>Slice</td><td>No size left</td><td>0</td><td>799.40</td><td>701.00</td><td>98.40</td></tr>", html, StringComparison.Ordinal);
+        Assert.Contains("Sell 30, cancel 5", html, StringComparison.Ordinal);
+        Assert.Equal(html.Split("<details").Length, html.Split("</details>").Length);
         Assert.Equal(html.Split("<table>").Length, html.Split("</table>").Length);
         Assert.Equal(html.Split("<article>").Length, html.Split("</article>").Length);
         Assert.Contains("</details></section>", html, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void LongerHoldLetsTimerFinishBuyingBeforeTheLastMark()
+    {
+        string input = File.ReadAllText(SamplePath).Replace("\"HoldMinutes\": 5", "\"HoldMinutes\": 6", StringComparison.Ordinal);
+        string html = Program.Render(input).ReplaceLineEndings("");
+        Assert.Contains("<tr><td>7</td><td>Timer</td><td>Buy 5</td><td>5</td>", html, StringComparison.Ordinal);
+        Assert.Contains("<td>1002.35</td><td>2.35</td>", html, StringComparison.Ordinal);
+        Assert.DoesNotContain("Sell 30", html, StringComparison.Ordinal);
     }
 
     [Fact]

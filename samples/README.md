@@ -27,7 +27,13 @@ Run 3 reduces the first two orders so all three fit. Timer buys 10 Y at
 minute 2 and 20 more at minute 4. Its five-minute clock starts at minute 2.
 At minute 7 it cancels the remaining five and sells 30 Y at 9.75. After
 both fees, Timer loses 7. Try a six-minute hold. There is no observation at
-or after minute 8, so Timer ends with an open position valued at the last bid.
+or after minute 8. The last ask now fills the remaining five at 9.76, so
+Timer ends with 35 shares valued at 9.75. Equity is 1,002.35.
+
+Expand **Follow orders and cash through the replay** in each run. For
+example, in run 1 at minute 2 Rank takes all 20 shares on offer. Slice
+waits with 301 still committed. The two orders release their remaining
+commitments independently when the replay ends.
 
 ## Bring your own local example
 
