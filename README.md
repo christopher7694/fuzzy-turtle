@@ -32,6 +32,15 @@ the result.
 Edit a copy of [day.json](samples/day.json) to try other settings. See the
 [experiment guide](samples/README.md) for units, timing and assumptions.
 
+For a multi-session comparison of trend, breakout and mean reversion, run
+the following command and open `strategies.html`.
+
+```sh
+dotnet run --project src/FuzzyTurtle.Lab --no-restore -- --rules samples/rules.json strategies.html
+```
+
+See [the strategy example](samples/rules.md) for the rules and assumptions.
+
 ## Verification
 
 With a stable SDK compatible with [global.json](global.json), run these commands from the repository root.

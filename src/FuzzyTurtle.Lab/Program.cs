@@ -13,7 +13,8 @@ internal static class Program
 
     internal static int Run(string[] args, TextWriter errors)
     {
-        if (args.Length != 2)
+        bool rules = args.Length == 3 && args[0] == "--rules";
+        if (args.Length != 2 && !rules)
         {
             errors.WriteLine("Supply an experiment JSON path and a new HTML path.");
             return 2;
@@ -21,8 +22,8 @@ internal static class Program
 
         try
         {
-            string report = Render(File.ReadAllText(args[0]));
-            using FileStream file = new(args[1], FileMode.CreateNew);
+            string report = rules ? RenderRules(File.ReadAllText(args[1])) : Render(File.ReadAllText(args[0]));
+            using FileStream file = new(args[^1], FileMode.CreateNew);
             using StreamWriter writer = new(file);
             writer.Write(report);
             return 0;
@@ -33,6 +34,13 @@ internal static class Program
             errors.WriteLine(ex.Message);
             return 1;
         }
+    }
+
+    internal static string RenderRules(string json)
+    {
+        RuleExperiment? experiment = JsonSerializer.Deserialize<RuleExperiment>(json, JsonSerializerOptions.Strict);
+        ArgumentNullException.ThrowIfNull(experiment);
+        return RuleReplay.Render(experiment);
     }
 
     internal static string Render(string json)
