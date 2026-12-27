@@ -1,5 +1,4 @@
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace FuzzyTurtle.Lab;
 
@@ -7,19 +6,16 @@ internal sealed record Experiment(Settings[] Cases, Observation[] History);
 
 internal static class Program
 {
-    private static readonly JsonSerializerOptions Options = new()
-    {
-        RespectNullableAnnotations = true,
-        RespectRequiredConstructorParameters = true,
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-        AllowDuplicateProperties = false
-    };
-
     internal static int Main(string[] args)
+    {
+        return Run(args, Console.Error);
+    }
+
+    internal static int Run(string[] args, TextWriter errors)
     {
         if (args.Length != 2)
         {
-            Console.Error.WriteLine("Supply an experiment JSON path and a new HTML path.");
+            errors.WriteLine("Supply an experiment JSON path and a new HTML path.");
             return 2;
         }
 
@@ -34,14 +30,14 @@ internal static class Program
         catch (Exception ex) when (ex is JsonException or ArgumentException or ArithmeticException
             or IOException or UnauthorizedAccessException)
         {
-            Console.Error.WriteLine(ex.Message);
+            errors.WriteLine(ex.Message);
             return 1;
         }
     }
 
     internal static string Render(string json)
     {
-        Experiment? experiment = JsonSerializer.Deserialize<Experiment>(json, Options);
+        Experiment? experiment = JsonSerializer.Deserialize<Experiment>(json, JsonSerializerOptions.Strict);
         ArgumentNullException.ThrowIfNull(experiment);
         ArgumentOutOfRangeException.ThrowIfZero(experiment.Cases.Length);
         foreach (Observation row in experiment.History)

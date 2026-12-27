@@ -43,10 +43,21 @@ public sealed class ProgramTests
         Assert.Throws<JsonException>(() => Program.Render(input.Replace("\"Cash\"", "\"Other\": 0, \"Cash\"", StringComparison.Ordinal)));
         Assert.Throws<JsonException>(() => Program.Render(input.Replace("\"Cash\"", "\"Cash\": 0, \"Cash\"", StringComparison.Ordinal)));
         Assert.Throws<JsonException>(() => Program.Render("""{"History":null,"Cases":[]}"""));
-        Assert.Throws<ArgumentNullException>(() => Program.Render("null"));
-        Assert.Throws<ArgumentNullException>(() => Program.Render("""{"History":[],"Cases":[null]}"""));
-        Assert.Throws<ArgumentNullException>(() => Program.Render("""{"History":[null],"Cases":[null]}"""));
+        Assert.Throws<ArgumentNullException>("experiment", () => Program.Render("null"));
+        Assert.Throws<ArgumentNullException>("settings", () => Program.Render("""{"History":[],"Cases":[null]}"""));
+        Assert.Throws<ArgumentNullException>("row", () => Program.Render("""{"History":[null],"Cases":[null]}"""));
         Assert.Throws<ArgumentOutOfRangeException>(() => Program.Render("""{"History":[],"Cases":[]}"""));
+    }
+
+    [Fact]
+    public void CommandExplainsUsageAndInputErrors()
+    {
+        using StringWriter usage = new(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(2, Program.Run([], usage));
+        Assert.Equal("Supply an experiment JSON path and a new HTML path.", usage.ToString().Trim());
+        using StringWriter errors = new(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.Equal(1, Program.Run([Path.Combine(AppContext.BaseDirectory, "missing.json"), "unused"], errors));
+        Assert.Contains("missing.json", errors.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -57,19 +68,21 @@ public sealed class ProgramTests
         string bad = Path.Combine(folder, "bad.json");
         try
         {
-            Assert.Equal(2, Program.Main([]));
-            Assert.Equal(2, Program.Main([SamplePath, output, bad]));
-            Assert.Equal(1, Program.Main([bad, output]));
+            Assert.Equal(2, Program.Run([SamplePath, output, bad], TextWriter.Null));
+            Assert.Equal(1, Program.Run([bad, output], TextWriter.Null));
             string input = File.ReadAllText(SamplePath);
             File.WriteAllText(bad, input.Replace("\"Rank\": 30", "\"Rank\": -1", StringComparison.Ordinal));
-            Assert.Equal(1, Program.Main([bad, output]));
+            Assert.Equal(1, Program.Run([bad, output], TextWriter.Null));
             Assert.False(File.Exists(output));
             File.WriteAllText(bad, "{");
-            Assert.Equal(1, Program.Main([bad, output]));
+            Assert.Equal(1, Program.Run([bad, output], TextWriter.Null));
+            File.WriteAllText(bad, input.Replace("9.80", decimal.MaxValue.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal)
+                .Replace("10.00", decimal.MaxValue.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal));
+            Assert.Equal(1, Program.Run([bad, output], TextWriter.Null));
             Assert.Equal(0, Program.Main([SamplePath, output]));
             Assert.Equal(Program.Render(input), File.ReadAllText(output));
             File.WriteAllText(output, "keep");
-            Assert.Equal(1, Program.Main([SamplePath, output]));
+            Assert.Equal(1, Program.Run([SamplePath, output], TextWriter.Null));
             Assert.Equal("keep", File.ReadAllText(output));
         }
         finally

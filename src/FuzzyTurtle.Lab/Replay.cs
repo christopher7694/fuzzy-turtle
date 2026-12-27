@@ -113,7 +113,6 @@ internal static class Replay
                 book.Close(order.Owner, quote.Bid);
                 trades.Add(new Trade(row.Minute, order.Owner, order.Symbol, -owned, quote.Bid, CashBook.Fee));
                 timerStart = null;
-                continue;
             }
 
             int size = Math.Min(holding.Pending, remaining[order.Symbol]);
