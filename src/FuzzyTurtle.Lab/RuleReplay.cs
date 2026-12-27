@@ -43,11 +43,13 @@ internal static class RuleReplay
         };
     }
 
-    internal static RuleRun Run(RuleExperiment experiment, Rule[] rules, string name)
+    internal static RuleRun Run(RuleExperiment experiment, Rule[] rules, string name, int firstSession = 4)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(experiment.Reserve);
         ArgumentOutOfRangeException.ThrowIfLessThan(experiment.Cash, experiment.Reserve);
         ArgumentOutOfRangeException.ThrowIfLessThan(experiment.Bars.Length, 5);
+        ArgumentOutOfRangeException.ThrowIfLessThan(firstSession, 4);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(firstSession, experiment.Bars.Length);
         foreach (Bar bar in experiment.Bars)
         {
             ArgumentNullException.ThrowIfNull(bar);
@@ -59,7 +61,7 @@ internal static class RuleReplay
         List<RuleTrade> trades = [];
         List<RuleStep> steps = [];
         decimal cash = experiment.Cash;
-        for (int day = 4; day < experiment.Bars.Length; day++)
+        for (int day = firstSession; day < experiment.Bars.Length; day++)
         {
             decimal open = experiment.Bars[day].Open;
             bool[] targets = [.. rules.Select(r => Target(r, experiment.Bars, day - 1, holdings.Contains(r)))];
