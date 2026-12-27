@@ -121,6 +121,27 @@ internal static class Page
                 """));
         }
 
-        html.Append("</table></article><p><a href=\"#top\">Back to comparison</a></p></section>");
+        html.Append("</table></article>");
+        Timeline(html, report.Trace);
+        html.Append("<p><a href=\"#top\">Back to comparison</a></p></section>");
+    }
+
+    private static void Timeline(StringBuilder html, List<Step> trace)
+    {
+        html.Append("""
+            <details><summary>Follow orders and cash through the replay</summary>
+            <p>Each row shows balances after the action. Size left is the remaining offer for
+            that symbol on that quote. Available cash excludes the protected reserve and commitments.</p>
+            <article><table><tr><th>Minute</th><th>Owner</th><th>Action</th><th>Size left</th><th>Cash</th><th>Committed</th><th>Available</th></tr>
+            """);
+        foreach (Step step in trace)
+        {
+            html.Append(Invariant($"""
+                <tr><td>{step.Minute}</td><td>{step.Owner}</td><td>{step.Action}</td><td>{step.SizeLeft}</td>
+                <td>{step.Cash}</td><td>{step.Committed}</td><td>{step.Available}</td></tr>
+                """));
+        }
+
+        html.Append("</table></article></details>");
     }
 }

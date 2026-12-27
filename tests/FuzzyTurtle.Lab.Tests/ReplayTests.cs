@@ -35,6 +35,25 @@ public sealed class ReplayTests
     }
 
     [Fact]
+    public void TraceExplainsPriorityPriceAndReleasedCommitments()
+    {
+        Report report = Replay.Run(All with
+        {
+            Cash = 1000
+        }, [Start, Signal, First, Next, Exit]);
+        Assert.Equal(
+            [
+                new Step(1, "Account", "Reserve orders", null, 1000, 902, 98),
+                new Step(2, "Rank", "Buy 20", 0, 799.40m, 701, 98.40m),
+                new Step(2, "Slice", "No size left", 0, 799.40m, 701, 98.40m),
+                new Step(6, "Rank", "Buy 40", 25, 399.40m, 301, 98.40m),
+                new Step(6, "Slice", "Buy 25", 0, 148.40m, 50, 98.40m),
+                new Step(7, "Slice", "Above limit", 100, 148.40m, 50, 98.40m),
+                new Step(7, "Slice", "Expire 5", null, 148.40m, 0, 148.40m)
+            ], report.Trace);
+    }
+
+    [Fact]
     public void TimerExitsOnceAtTheFirstEligibleBidAndCancelsTheRest()
     {
         Observation later = new(16, new Quote(8, 9, 0), new Quote(9, 9, 70));
@@ -46,6 +65,8 @@ public sealed class ReplayTests
         Result timer = report.Positions.Single(p => p.Owner == "Timer");
         Assert.Equal(new Result("Timer", "Y", 0, 291, 329, 9, 5), timer);
         Assert.Equal(38, timer.Gain);
+        Assert.Equal("Sell 30, cancel 5", report.Trace.Single(step => step.Minute == 7 && step.Owner == "Timer").Action);
+        Assert.DoesNotContain(report.Trace, step => step.Minute > 7 && step.Owner == "Timer");
         Assert.Equal(report.Equity - 1500, report.Positions.Sum(p => p.Gain));
     }
 
