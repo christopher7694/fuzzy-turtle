@@ -65,10 +65,13 @@ internal static class StrategyEvaluation
         }
 
         html.Append("</table><h2>Holdout</h2>");
+        Drawdown drawdown = result.Holdout.Drawdown;
         html.Append(Invariant($"""
             <p>Selected: {result.Selected}. Ending equity: {result.Holdout.Equity} USD.
             Benchmark: {result.BenchmarkEquity} USD. Excess: {result.Excess} USD.
             Meets threshold: {result.MeetsThreshold}.</p>
+            <p>Fees: {result.Holdout.Fees} USD. Maximum close drawdown: {drawdown.Amount} USD
+            ({drawdown.Fraction * 100:0.00}%).</p>
             """));
         html.Append("<p>The benchmark buys one share at the first holdout open if cash permits, pays the entry fee, " +
             "and marks it at the final close. Both results exclude a final liquidation fee. " +
