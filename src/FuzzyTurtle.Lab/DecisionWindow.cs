@@ -11,17 +11,17 @@ internal static class DecisionWindow
     {
         ArgumentOutOfRangeException.ThrowIfNegative(cutoff);
         Arrival[] batch = [.. arrivals];
-        HashSet<string> owners = [];
         foreach (Arrival arrival in batch)
         {
             ArgumentNullException.ThrowIfNull(arrival);
             ArgumentNullException.ThrowIfNull(arrival.Request);
             ArgumentOutOfRangeException.ThrowIfNegative(arrival.Time);
             ArgumentException.ThrowIfNullOrWhiteSpace(arrival.Request.Owner);
-            if (!owners.Add(arrival.Request.Owner))
-            {
-                throw new ArgumentException("Duplicate strategy in window", nameof(arrivals));
-            }
+        }
+
+        if (batch.Select(a => a.Request.Owner).Distinct(StringComparer.Ordinal).Count() != batch.Length)
+        {
+            throw new ArgumentException("Duplicate strategy in window", nameof(arrivals));
         }
 
         List<Arrival> late = [.. batch.Where(a => a.Time > cutoff)

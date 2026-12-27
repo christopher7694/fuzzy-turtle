@@ -64,15 +64,46 @@ public sealed class DecisionWindowTests
     }
 
     [Fact]
+    public void LateRequestsAreReportedInTimeThenOrdinalOrder()
+    {
+        CashBook book = new(1000, 0);
+        Arrival a = new(12, Rank with
+        {
+            Owner = "Alpha"
+        });
+        Arrival b = new(12, Slice with
+        {
+            Owner = "Beta"
+        });
+        Arrival c = new(11, Timer);
+        WindowResult result = DecisionWindow.Decide(book, 10, [b, a, c]);
+        Assert.Equal(new[] { c, a, b }, result.Late);
+        Assert.Empty(result.Decisions);
+        Assert.Equal(1000, book.Available);
+    }
+
+    [Fact]
+    public void OwnersAreCaseSensitive()
+    {
+        CashBook book = new(1000, 0);
+        WindowResult result = DecisionWindow.Decide(book, 1,
+            [new(0, Slice with { Owner = "rank" }), new(1, Rank)]);
+        Assert.Equal(2, result.Decisions.Count);
+        Assert.All(result.Decisions, d => Assert.True(d.Approved));
+    }
+
+    [Fact]
     public void InvalidWindowsLeaveCashUncommitted()
     {
         CashBook book = new(1000, 0);
         Assert.Throws<ArgumentOutOfRangeException>(() => DecisionWindow.Decide(book, -1, []));
         Assert.Throws<ArgumentOutOfRangeException>(() => DecisionWindow.Decide(book, 1, [new(-1, Rank)]));
-        Assert.Throws<ArgumentException>(() => DecisionWindow.Decide(book, 1, [new(0, Rank), new(2, Rank)]));
+        Assert.StartsWith("Duplicate strategy in window", Assert.Throws<ArgumentException>("arrivals",
+            () => DecisionWindow.Decide(book, 1, [new(0, Rank), new(2, Rank)])).Message, StringComparison.Ordinal);
         Assert.Throws<ArgumentNullException>(() => DecisionWindow.Decide(book, 1, [null!]));
         Assert.Throws<ArgumentNullException>(() => DecisionWindow.Decide(book, 1, [new(0, null!)]));
-        Assert.Throws<ArgumentException>(() => DecisionWindow.Decide(book, 1, [new(0, Rank with { Owner = "" })]));
+        Assert.Throws<ArgumentException>("arrival.Request.Owner",
+            () => DecisionWindow.Decide(book, 1, [new(2, Rank with { Owner = "" })]));
         Assert.Equal(1000, book.Available);
     }
 }
