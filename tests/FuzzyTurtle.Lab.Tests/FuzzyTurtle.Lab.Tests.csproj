@@ -4,6 +4,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../../samples/day.json" Link="day.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <PackageReference Include="xunit.v3.mtp-v2" />
     <ProjectReference Include="../../src/FuzzyTurtle.Lab/FuzzyTurtle.Lab.csproj" />

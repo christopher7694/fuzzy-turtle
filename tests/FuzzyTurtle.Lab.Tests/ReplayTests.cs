@@ -129,7 +129,7 @@ public sealed class ReplayTests
         Assert.Throws<ArgumentOutOfRangeException>(() => Replay.Run(All, [Start with { Minute = -1 }, Signal, First]));
         Assert.Throws<ArgumentOutOfRangeException>(() => Replay.Run(All, [Start with { X = new Quote(0, 1, 1) }, Signal, First]));
         Assert.Throws<ArgumentOutOfRangeException>(() => Replay.Run(All, [Start, Signal with { Y = new Quote(2, 1, 1) }, First]));
-        Assert.Throws<ArgumentOutOfRangeException>(() => Replay.Run(All, [Start, Signal, First with { X = new Quote(1, 1, -1) }]));
+        Assert.Throws<ArgumentOutOfRangeException>("Size", () => Replay.Run(All, [Start with { X = new Quote(1, 1, -1) }, Signal, First]));
     }
 
     [Fact]

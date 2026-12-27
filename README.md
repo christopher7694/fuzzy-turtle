@@ -13,6 +13,25 @@ Money fee = 137 * new Money(0.0035m, Currency.USD);
 Money net = new Money(100m, Currency.USD) - fee; // 99.5205 USD
 ```
 
+## Run an offline experiment
+
+With the SDK selected by [global.json](global.json), run these commands
+from the repository root. Choose a new output filename for each experiment.
+
+```sh
+dotnet restore --locked-mode
+dotnet run --project src/FuzzyTurtle.Lab --no-restore -- samples/day.json replay.html
+```
+
+Open `replay.html` locally. It contains the quotes, decisions, fills and
+ending positions for three runs on the same synthetic data. The first two
+runs finish with the same equity. Compare Slice's approval and fills to
+see why an extra 100 USD in reserves changes the decision without changing
+the result.
+
+Edit a copy of [day.json](samples/day.json) to try other settings. See the
+[experiment guide](samples/README.md) for units, timing and assumptions.
+
 ## Verification
 
 With a stable SDK compatible with [global.json](global.json), run these commands from the repository root.

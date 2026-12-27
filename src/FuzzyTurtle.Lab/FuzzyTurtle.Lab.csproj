@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="FuzzyTurtle.Lab.Tests" />
     <ProjectReference Include="../FuzzyTurtle.Finance.Primitives/FuzzyTurtle.Finance.Primitives.csproj" />
