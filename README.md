@@ -40,6 +40,8 @@ dotnet run --project src/FuzzyTurtle.Lab --no-restore -- --rules samples/rules.j
 ```
 
 See [the strategy example](samples/rules.md) for the rules and assumptions.
+The [decision window experiment](samples/decision-windows.md) tests concurrent
+requests, a cutoff and resubmission after cash becomes available.
 
 ## Verification
 
