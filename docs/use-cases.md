@@ -51,6 +51,12 @@ The strategy receives missing bars after live updates have resumed. It can
 revise its current intent or leave it unchanged without submitting trades
 for past opportunities.
 
+## Evaluate the first observation after warm-up
+
+A strategy reads the averages calculated from history without advancing
+either indicator. It can compare them with the averages after the first new
+observation to determine whether a crossover occurred.
+
 ## Explain an uneventful session
 
 An operator sees no orders. They can distinguish a strategy that evaluated
