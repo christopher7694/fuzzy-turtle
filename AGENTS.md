@@ -11,6 +11,10 @@ for the project's design philosophy and shared understanding.
 - Use the [use cases](docs/use-cases.md) to identify relevant behavior to
   check when designing or testing the requested change.
 
+When we agree on a term, principle or use case, update the corresponding
+document in the same change. Reconcile inconsistent wording with the agreed
+meaning. Keep open questions and unconfirmed proposals out of these documents.
+
 The user's request defines the scope of work. These documents neither form a
 backlog nor promise delivery. Do not infer a defect, create an issue or build
 a feature solely because a described scenario is unsupported.

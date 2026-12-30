@@ -56,6 +56,17 @@ Tell the strategy what happened, when it became known and where data is
 missing. The strategy decides whether to revise its intent. Silence leaves
 existing instructions unchanged.
 
+## Separate historical context from new observations
+
+History establishes the context for a decision. The strategy determines
+whether that context alone warrants action or whether to wait for new data.
+
+## Keep indicators independent of data sources
+
+The caller selects and orders observations. Applying the same calculation
+to the same sequence should give the same result whether the observations
+arrive as history or one at a time.
+
 ## Make decisions explainable
 
 Preserve enough evidence to trace a decision from its inputs through risk
