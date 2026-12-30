@@ -56,3 +56,29 @@ for past opportunities.
 An operator sees no orders. They can distinguish a strategy that evaluated
 the data and proposed nothing from one that stopped receiving data or failed
 to evaluate it.
+
+## Distinguish inactivity from missing data
+
+The feed confirms no trades for one minute, then disconnects for the next.
+The strategy sees zero volume for the first minute and unknown volume for
+the second. Neither minute supplies a closing price to the EMA.
+
+## Evaluate a bar with a missing close
+
+A completed bar has an open, high and low but no reported close. The
+strategy can inspect the available prices and identify the missing close.
+A closing-price EMA receives no observation from that bar.
+
+## Derive two observations from one bar
+
+A strategy uses the closing price for one indicator and the midpoint of the
+high and low for another. For a bar with a high of 106, a low of 100 and a
+close of 105, the indicators receive 105 and 103 respectively, whether the
+bar comes from history or a live feed.
+
+## Ignore a crossover that disappears before the close
+
+The fast EMA starts below the slow EMA. While the bar forms, provisional
+prices would put it above the slow EMA, but it finishes below. The EMA
+strategy updates each average once using the completed bar and proposes
+no trade.

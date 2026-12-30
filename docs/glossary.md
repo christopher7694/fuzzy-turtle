@@ -38,3 +38,12 @@ These terms connect the [design principles](principles.md) to the
 | Event time | When something happened. |
 | Observation time | When the runner learned about it. |
 | Backfill | Historical information supplied after a gap. |
+
+## Market bars
+
+| Term | Meaning |
+| --- | --- |
+| Bar | A summary of reported trading activity for one symbol, including available prices and volume. Each bar carries its symbol and both timestamps. Its interval includes the start and excludes the end. |
+| Completed bar | A bar whose interval has ended. Some fields may still be missing or subject to correction. |
+| Empty interval | A period with confirmed zero trades and zero volume for the symbol within the feed's coverage. It has no trade prices. |
+| Data gap | An interval for which expected information is missing or incomplete. Trading activity may be unknown. |

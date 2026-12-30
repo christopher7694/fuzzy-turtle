@@ -61,3 +61,16 @@ existing instructions unchanged.
 Preserve enough evidence to trace a decision from its inputs through risk
 checks, approval and execution. An operator should also be able to explain
 why nothing happened without exposing credentials or sensitive account data.
+
+## Preserve what the market data tells us
+
+Report confirmed inactivity to the strategy. A missing bar alone cannot
+establish zero trades or zero volume. Preserve the fields a source reports
+and leave missing values unknown. Reject contradictory measurements even
+when some fields are missing.
+
+## Let the strategy choose indicator inputs
+
+Give a strategy that uses bars the whole bar so it can choose or derive
+the input each indicator needs. Use the same selection rule for a given
+indicator during warm-up and subsequent updates.
