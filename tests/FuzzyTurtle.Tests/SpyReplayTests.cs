@@ -1,0 +1,93 @@
+using System.Globalization;
+using Xunit;
+
+namespace FuzzyTurtle.Tests;
+
+/// <summary>Exercises the offline replay through the console command.</summary>
+public sealed class SpyReplayTests
+{
+    private static string Replay(int count, bool narrowRange = false)
+    {
+        using StringWriter csv = new(CultureInfo.InvariantCulture);
+        for (int i = 0; i < count; i++)
+        {
+            int close = i switch
+            {
+                < 21 => 100,
+                21 => 99,
+                22 => 101,
+                _ => 98
+            };
+            int open = i switch
+            {
+                23 => 102,
+                24 => 95,
+                _ => close
+            };
+            string range = narrowRange ? "102,95" : "105,90";
+            csv.WriteLine($"{DateTimeOffset.UnixEpoch.AddMinutes(5 * i):yyyy-MM-dd HH:mm:ss},{open},{range},{close},100");
+        }
+
+        using StringReader input = new(csv.ToString());
+        using StringWriter output = new();
+        Assert.Equal(0, Program.Run(["--replay-spy"], output, TextWriter.Null, input));
+        return output.ToString().ReplaceLineEndings("\n");
+    }
+
+    /// <summary>Fills use the next open with adverse slippage and a sale fee.</summary>
+    [Fact]
+    public void ReplaysRoundTrip()
+    {
+        const string expected = """
+            Dry run: 22 warm-up bars, 22 replay bars
+            1970-01-01T01:55:00.0000000+00:00 market 10 SPY close 101 EMA 100.040000/100.008264
+            1970-01-01T01:55:00.0000000+00:00 fill 10 SPY at 102.01 fee 0.00
+            1970-01-01T02:00:00.0000000+00:00 market -10 SPY close 98 EMA 99.632000/99.825695
+            1970-01-01T02:00:00.0000000+00:00 fill -10 SPY at 94.99 fee 0.03
+            Shares 0, pending 0, estimated fees 0.03, net P&L -70.23
+            """;
+        Assert.Equal(expected + "\n", Replay(44));
+    }
+
+    /// <summary>Adverse slippage stays within the observed range of the fill bar.</summary>
+    [Fact]
+    public void LimitsSlippageAtBothExtremes()
+    {
+        string report = Replay(44, narrowRange: true);
+        Assert.Contains("fill 10 SPY at 102 fee", report, StringComparison.Ordinal);
+        Assert.Contains("fill -10 SPY at 95 fee", report, StringComparison.Ordinal);
+    }
+
+    /// <summary>The last bar cannot fill its own proposal.</summary>
+    [Fact]
+    public void ReportsFinalPendingOrder()
+    {
+        Assert.EndsWith("Shares 0, pending 10, estimated fees 0.00, net P&L 0.00\n", Replay(23), StringComparison.Ordinal);
+        Assert.EndsWith("Shares 10, pending -10, estimated fees 0.00, net P&L -40.10\n", Replay(24), StringComparison.Ordinal);
+    }
+
+    /// <summary>Invalid input produces a failure exit code.</summary>
+    [Theory]
+    [InlineData("")]
+    [InlineData("bad")]
+    [InlineData("1970-01-01 00:00:00,1,2,1,1,100\n1970-01-01 00:00:00,1,2,1,1,100")]
+    public void RejectsInvalidReplay(string data)
+    {
+        using StringReader input = new(data);
+        using StringWriter error = new();
+        using StringWriter output = new();
+        Assert.Equal(2, Program.Run(["--replay-spy"], output, error, input));
+        Assert.Empty(output.ToString());
+        Assert.Equal("Invalid SPY replay data." + Environment.NewLine, error.ToString());
+    }
+
+    /// <summary>Distinguishes row format errors from chronology errors.</summary>
+    [Theory]
+    [InlineData("bad", "Expected six CSV fields.")]
+    [InlineData("1970-01-01 00:00:00,1,2,1,1,100\n1970-01-01 00:04:00,1,2,1,1,100", "Bars overlap or are out of order.")]
+    public void ExplainsInvalidBars(string data, string reason)
+    {
+        using StringReader input = new(data);
+        Assert.Equal(reason, Assert.Throws<FormatException>(() => SpyReplay.Run(input, TextWriter.Null)).Message);
+    }
+}

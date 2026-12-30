@@ -85,3 +85,10 @@ when some fields are missing.
 Give a strategy that uses bars the whole bar so it can choose or derive
 the input each indicator needs. Use the same selection rule for a given
 indicator during warm-up and subsequent updates.
+
+## Keep trading rules within the strategy
+
+Each indicator returns the values its calculation requires. The strategy
+interprets those values and proposes a trade or leaves its instructions
+unchanged. Other components can evaluate the proposal without knowing how
+the strategy interprets a signal.

@@ -82,9 +82,27 @@ high and low for another. For a bar with a high of 106, a low of 100 and a
 close of 105, the indicators receive 105 and 103 respectively, whether the
 bar comes from history or a live feed.
 
+## Establish a baseline without proposing a trade
+
+The EMA strategy finishes warm-up with the fast average above the slow
+average. It proposes no trade on startup. If warm-up establishes no strict
+relationship, the first unequal pair establishes the baseline silently.
+
+## Distinguish a touch from a crossover
+
+The fast EMA starts below the slow EMA and equals it for two completed bars.
+Returning below leaves the strategy on the same side. Moving above instead
+counts as one crossover, even if the fast EMA stays above for several bars.
+
 ## Ignore a crossover that disappears before the close
 
 The fast EMA starts below the slow EMA. While the bar forms, provisional
 prices would put it above the slow EMA, but it finishes below. The EMA
 strategy updates each average once using the completed bar and proposes
 no trade.
+
+## Replay a market order without using the triggering close as its fill
+
+A completed bar prompts a market order for ten shares. The simulator uses
+the following bar to estimate the fill. If the input ends first, the order
+remains pending and the share count stays unchanged.

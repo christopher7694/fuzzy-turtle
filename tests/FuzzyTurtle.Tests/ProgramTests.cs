@@ -21,7 +21,7 @@ public sealed class ProgramTests
         using StringWriter output = new();
         using StringWriter error = new();
 
-        Assert.Equal(0, Program.Run(args, output, error));
+        Assert.Equal(0, Program.Run(args, output, error, TextReader.Null));
         Assert.Equal("Dry run. No orders will be sent." + Environment.NewLine, output.ToString());
         Assert.Empty(error.ToString());
     }
@@ -36,9 +36,9 @@ public sealed class ProgramTests
         using StringWriter output = new();
         using StringWriter error = new();
 
-        Assert.Equal(2, Program.Run(args, output, error));
+        Assert.Equal(2, Program.Run(args, output, error, TextReader.Null));
         Assert.Empty(output.ToString());
-        Assert.Equal("Only dry runs are supported. Usage: FuzzyTurtle [--dry-run]" + Environment.NewLine,
+        Assert.Equal("Only dry runs are supported. Usage: FuzzyTurtle [--dry-run | --replay-spy]" + Environment.NewLine,
             error.ToString());
     }
 }
