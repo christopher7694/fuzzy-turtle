@@ -1,0 +1,40 @@
+# Shared vocabulary
+
+These terms connect the [design principles](principles.md) to the
+[use cases](use-cases.md).
+
+## Trading
+
+| Term | Meaning |
+| --- | --- |
+| Strategy | Logic that interprets information and decides which trades to propose or revise. |
+| Trade intent | The strategy's proposal for entering, managing and exiting one trade. |
+| Trade | A proposed entry and its associated activity, tracked under one identity through rejection, cancellation or closure. |
+| Order | An instruction to a broker to buy or sell under specified conditions. A trade can involve several orders. |
+| Fill | Execution of all or part of an order. |
+| Position | The quantity currently held in an instrument. Several trades can contribute to one position. |
+| Flat | Holding zero units of an instrument within the stated scope, such as a strategy or account. |
+
+## Capital and risk
+
+| Term | Meaning |
+| --- | --- |
+| Capital | Resources available to fund positions. |
+| Market value | What a holding is worth at a specified market price. |
+| Risk budget | The risk a strategy may take under a stated measure and time horizon. |
+| Planned loss | Loss if the intended exit occurs on the assumed terms. |
+| Stress loss | Estimated loss under a specified adverse scenario. |
+| Maximum loss | Upper bound on loss under explicit assumptions. A stress scenario alone establishes no such bound. |
+| Loss limit | Threshold for intervention, measured from a specified baseline. Actual losses can exceed it. |
+| Drawdown | Decline in value from a previous peak. |
+
+## Decisions and execution
+
+| Term | Meaning |
+| --- | --- |
+| Dry run | Evaluation that cannot submit, change or cancel live orders. |
+| Idempotency | Repeating the same request has the same effect as processing it once. |
+| Reconciliation | Comparing intended and observed state to identify differences and decide what action is safe. |
+| Event time | When something happened. |
+| Observation time | When the runner learned about it. |
+| Backfill | Historical information supplied after a gap. |
