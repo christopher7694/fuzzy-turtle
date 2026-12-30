@@ -8,9 +8,10 @@ These terms connect the [design principles](principles.md) to the
 | Term | Meaning |
 | --- | --- |
 | Observation | One input to a calculation. For a series of bar closes, each close counts once. |
-| Indicator | A calculation that derives information from observations, such as an exponential moving average (EMA). |
+| Indicator | A calculation that produces one or more values from observations. An exponential moving average (EMA) produces one value once initialized. |
 | Feature | A measurable input to a decision, such as the difference between two indicator values. |
-| Signal | An interpretation of information, such as detecting that one average crossed above another. |
+| Signal | A pattern or condition a strategy recognizes internally. Its meaning depends on the strategy. |
+| EMA crossover | A change from the fast EMA being strictly below the slow EMA to strictly above it, or vice versa. Equal values preserve the last known side. |
 | Strategy | Logic that interprets information and decides which trades to propose or revise. |
 | Warm-up | Processing earlier observations to establish an indicator's state before evaluating new observations. |
 
