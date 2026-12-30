@@ -5,6 +5,40 @@ namespace FuzzyTurtle.Tests;
 /// <summary>Checks EMA initialization and subsequent price updates.</summary>
 public sealed class ExponentialMovingAverageTests
 {
+    /// <summary>Empty history is valid, but a missing sequence is a caller error.</summary>
+    [Fact]
+    public void RejectsNullHistory()
+    {
+        Assert.Throws<ArgumentNullException>("history", () => new ExponentialMovingAverage(3, null!));
+    }
+
+    /// <summary>Moving the boundary between history and updates preserves every subsequent value.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    [InlineData(3)]
+    [InlineData(5)]
+    public void HistoryMatchesSequentialUpdates(int count)
+    {
+        decimal[] observations = [10m, 11m, 15m, 14.25m, 10m, 12m];
+        ExponentialMovingAverage continuous = new(3);
+        foreach (decimal observation in observations.Take(count))
+        {
+            continuous.Update(observation);
+        }
+
+        ExponentialMovingAverage initialized = new(3, observations.Take(count));
+        Assert.Equal(continuous.Current, initialized.Current);
+        foreach (decimal observation in observations.Skip(count))
+        {
+            decimal? expected = continuous.Update(observation);
+            Assert.Equal(expected, initialized.Update(observation));
+            Assert.Equal(expected, initialized.Current);
+        }
+
+        Assert.Equal(11.78125m, initialized.Current);
+    }
+
     /// <summary>Requires at least one observation per period.</summary>
     [Theory]
     [InlineData(0)]

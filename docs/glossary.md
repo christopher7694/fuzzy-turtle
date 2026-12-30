@@ -3,11 +3,21 @@
 These terms connect the [design principles](principles.md) to the
 [use cases](use-cases.md).
 
+## Market information and decisions
+
+| Term | Meaning |
+| --- | --- |
+| Observation | One input to a calculation. For a series of bar closes, each close counts once. |
+| Indicator | A calculation that derives information from observations, such as an exponential moving average (EMA). |
+| Feature | A measurable input to a decision, such as the difference between two indicator values. |
+| Signal | An interpretation of information, such as detecting that one average crossed above another. |
+| Strategy | Logic that interprets information and decides which trades to propose or revise. |
+| Warm-up | Processing earlier observations to establish an indicator's state before evaluating new observations. |
+
 ## Trading
 
 | Term | Meaning |
 | --- | --- |
-| Strategy | Logic that interprets information and decides which trades to propose or revise. |
 | Trade intent | The strategy's proposal for entering, managing and exiting one trade. |
 | Trade | A proposed entry and its associated activity, tracked under one identity through rejection, cancellation or closure. |
 | Order | An instruction to a broker to buy or sell under specified conditions. A trade can involve several orders. |
