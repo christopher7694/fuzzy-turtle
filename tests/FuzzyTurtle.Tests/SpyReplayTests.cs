@@ -6,7 +6,7 @@ namespace FuzzyTurtle.Tests;
 /// <summary>Exercises the offline replay through the console command.</summary>
 public sealed class SpyReplayTests
 {
-    private static string Replay(int count, bool narrowRange = false)
+    private static string Replay(int count, bool narrowRange = false, string? date = null, int gapDays = 0)
     {
         using StringWriter csv = new(CultureInfo.InvariantCulture);
         for (int i = 0; i < count; i++)
@@ -25,13 +25,39 @@ public sealed class SpyReplayTests
                 _ => close
             };
             string range = narrowRange ? "102,95" : "105,90";
-            csv.WriteLine($"{DateTimeOffset.UnixEpoch.AddMinutes(5 * i):yyyy-MM-dd HH:mm:ss},{open},{range},{close},100");
+            DateTimeOffset start = DateTimeOffset.UnixEpoch.AddMinutes(5 * i);
+            if (date is not null)
+            {
+                start = start.AddMinutes(-110).AddDays(i < 22 ? -gapDays : 0);
+            }
+
+            csv.WriteLine($"{start:yyyy-MM-dd HH:mm:ss},{open},{range},{close},100");
         }
 
         using StringReader input = new(csv.ToString());
         using StringWriter output = new();
-        Assert.Equal(0, Program.Run(["--replay-spy"], output, TextWriter.Null, input));
+        string[] args = date is null ? ["--replay-spy"] : ["--replay-spy", date];
+        Assert.Equal(0, Program.Run(args, output, TextWriter.Null, input));
         return output.ToString().ReplaceLineEndings("\n");
+    }
+
+    /// <summary>The first replay close crosses above the warm-up baseline even after a gap.</summary>
+    [Theory]
+    [InlineData(0)]
+    [InlineData(3)]
+    public void EvaluatesFirstAvailableBar(int gapDays)
+    {
+        string report = Replay(23, date: gapDays == 0 ? "1970-01-01" : "1969-12-31", gapDays: gapDays);
+        Assert.StartsWith("Dry run: 22 warm-up bars, 1 replay bars\n" +
+            "1970-01-01T00:05:00.0000000+00:00 market 10 SPY close 101 EMA 100.040000/100.008264\n",
+            report, StringComparison.Ordinal);
+    }
+
+    /// <summary>A date before the file replays every bar.</summary>
+    [Fact]
+    public void AllowsEmptyWarmUp()
+    {
+        Assert.StartsWith("Dry run: 0 warm-up bars, 23 replay bars\n", Replay(23, date: "1969-12-30"), StringComparison.Ordinal);
     }
 
     /// <summary>Fills use the next open with adverse slippage and a sale fee.</summary>
@@ -71,12 +97,14 @@ public sealed class SpyReplayTests
     [InlineData("")]
     [InlineData("bad")]
     [InlineData("1970-01-01 00:00:00,1,2,1,1,100\n1970-01-01 00:00:00,1,2,1,1,100")]
-    public void RejectsInvalidReplay(string data)
+    [InlineData("1970-01-01 00:00:00,1,2,1,1,100", "1970-01-02")]
+    public void RejectsInvalidReplay(string data, string? date = null)
     {
         using StringReader input = new(data);
         using StringWriter error = new();
         using StringWriter output = new();
-        Assert.Equal(2, Program.Run(["--replay-spy"], output, error, input));
+        string[] args = date is null ? ["--replay-spy"] : ["--replay-spy", date];
+        Assert.Equal(2, Program.Run(args, output, error, input));
         Assert.Empty(output.ToString());
         Assert.Equal("Invalid SPY replay data." + Environment.NewLine, error.ToString());
     }

@@ -2,7 +2,7 @@ namespace FuzzyTurtle;
 
 internal static class SpyReplay
 {
-    internal static void Run(TextReader input, TextWriter output)
+    internal static void Run(TextReader input, TextWriter output, DateOnly? firstDate = null)
     {
         List<Bar> bars = [];
         DateTimeOffset earliest = DateTimeOffset.MinValue;
@@ -18,8 +18,11 @@ internal static class SpyReplay
             earliest = bar.End;
         }
 
-        ArgumentOutOfRangeException.ThrowIfZero(bars.Count);
-        int split = bars.Count / 2;
+        int split = firstDate is DateOnly date
+            ? bars.FindIndex(bar => DateOnly.FromDateTime(bar.Start.UtcDateTime) >= date)
+            : bars.Count / 2;
+        ArgumentOutOfRangeException.ThrowIfNegative(split);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(split, bars.Count);
         EmaCrossoverStrategy strategy = new(bars.Take(split));
         MarketOrderIntent? pending = null;
         int shares = 0;
