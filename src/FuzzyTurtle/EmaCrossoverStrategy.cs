@@ -7,12 +7,14 @@ internal sealed record EmaDecision(MarketOrderIntent Order, Bar Trigger, decimal
 
 internal sealed class EmaCrossoverStrategy
 {
-    private readonly ExponentialMovingAverage _fast = new(9);
-    private readonly ExponentialMovingAverage _slow = new(21);
+    private readonly ExponentialMovingAverage _fast;
+    private readonly ExponentialMovingAverage _slow;
     private int _lastSide;
 
-    internal EmaCrossoverStrategy(IEnumerable<Bar> history)
+    internal EmaCrossoverStrategy(IEnumerable<Bar> history, int fastPeriod = 9, int slowPeriod = 21)
     {
+        _fast = new(fastPeriod);
+        _slow = new(slowPeriod);
         foreach (Bar bar in history)
         {
             Observe(bar);

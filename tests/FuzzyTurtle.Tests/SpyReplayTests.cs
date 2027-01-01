@@ -43,6 +43,64 @@ public sealed class SpyReplayTests
         return output.ToString().ReplaceLineEndings("\n");
     }
 
+    private static string RunComparison(int lastClose, params string[] args)
+    {
+        using StringWriter csv = new(CultureInfo.InvariantCulture);
+        for (int i = -27; i <= 1; i++)
+        {
+            int close = i switch
+            {
+                -1 => 99,
+                0 => 101,
+                1 => lastClose,
+                _ => 100
+            };
+            DateTimeOffset start = DateTimeOffset.UnixEpoch.AddMinutes(5 * i);
+            csv.WriteLine($"{start:yyyy-MM-dd HH:mm:ss},100,105,90,{close},100");
+        }
+
+        using StringReader input = new(csv.ToString());
+        using StringWriter output = new();
+        Assert.Equal(0, Program.Run(args, output, TextWriter.Null, input));
+        return output.ToString().ReplaceLineEndings("\n");
+    }
+
+    /// <summary>Each trial starts flat even when its predecessor ends long with a sale pending.</summary>
+    [Fact]
+    public void ComparesIndependentTrials()
+    {
+        const string header = "Dry run: 27 warm-up bars, 2 replay bars\n";
+        string[] trials = RunComparison(98, "--compare-spy", "1970-01-01").Split("\nEMA ");
+        Assert.Equal(4, trials.Length);
+        Assert.Equal(header.TrimEnd(), trials[0]);
+        Assert.Equal(RunComparison(98, "--replay-spy", "1970-01-01"), header + trials[2]["9/21\n".Length..] + "\n");
+        string[] pairs = ["5/13", "9/21", "12/26"];
+        string[] averages = ["100.111111/100.020408", "100.040000/100.008264", "100.023669/100.005487"];
+        for (int i = 0; i < pairs.Length; i++)
+        {
+            Assert.StartsWith($"{pairs[i]}\n1970-01-01T00:05:00.0000000+00:00 market 10 SPY close 101 EMA {averages[i]}\n" +
+                "1970-01-01T00:05:00.0000000+00:00 equity 0.00 drawdown 0.00\n", trials[i + 1], StringComparison.Ordinal);
+            Assert.EndsWith("Shares 10, pending -10, estimated fees 0.00, net P&L -20.10", trials[i + 1].TrimEnd(), StringComparison.Ordinal);
+        }
+    }
+
+    /// <summary>Changing the second close affects only decisions from that close onward.</summary>
+    [Fact]
+    public void PreservesEarlierDecisions()
+    {
+        string[] falling = RunComparison(98, "--compare-spy").Split("\nEMA ");
+        string[] rising = RunComparison(105, "--compare-spy").Split("\nEMA ");
+        Assert.Equal("Dry run: 14 warm-up bars, 15 replay bars", rising[0]);
+        Assert.Equal(4, rising.Length);
+        const string last = "1970-01-01T00:10:00";
+        for (int i = 1; i <= 3; i++)
+        {
+            Assert.Equal(falling[i].Split(last)[0], rising[i].Split(last)[0]);
+            Assert.Contains("market -10", falling[i], StringComparison.Ordinal);
+            Assert.DoesNotContain("market -10", rising[i], StringComparison.Ordinal);
+        }
+    }
+
     /// <summary>The first replay close crosses above the warm-up baseline even after a gap.</summary>
     [Theory]
     [InlineData(0)]

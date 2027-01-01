@@ -28,6 +28,7 @@ public sealed class ProgramTests
 
     /// <summary>Rejects live mode and invalid arguments.</summary>
     [Theory]
+    [InlineData("--compare-spy", "bad")]
     [InlineData("--live")]
     [InlineData("--unknown")]
     [InlineData("--replay-spy", "2026-02-29")]
@@ -42,7 +43,7 @@ public sealed class ProgramTests
 
         Assert.Equal(2, Program.Run(args, output, error, TextReader.Null));
         Assert.Empty(output.ToString());
-        Assert.Equal("Only dry runs are supported. Usage: FuzzyTurtle [--dry-run | --replay-spy [yyyy-MM-dd]]" + Environment.NewLine,
+        Assert.Equal("Only dry runs are supported. Usage: FuzzyTurtle [--dry-run | --replay-spy [yyyy-MM-dd] | --compare-spy [yyyy-MM-dd]]" + Environment.NewLine,
             error.ToString());
     }
 }
