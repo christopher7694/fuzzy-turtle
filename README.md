@@ -18,7 +18,7 @@ Unsupported arguments, including `--live`, return exit code 2.
 
 ## Import SPY history from a paper Gateway
 
-The [IBKR importer](src/FuzzyTurtle.InteractiveBrokers) requests five days of
+The [IBKR importer](src/FuzzyTurtle.History) requests five days of
 regular-session SPY trades in five-minute bars. It ends the request 20
 minutes in the past to avoid the subscription window described in
 [IBKR error 2188](https://www.interactivebrokers.com/docs/tws-api/doc/error/codes).
@@ -39,7 +39,7 @@ in your local application data directory.
 ```powershell
 $data = New-Item -ItemType Directory -Force -Path "$env:LOCALAPPDATA\FuzzyTurtle"
 $csv = Join-Path $data "spy-$([DateTime]::UtcNow.Ticks).csv"
-dotnet run --project src/FuzzyTurtle.InteractiveBrokers -c Release --no-build > $csv
+dotnet run --project src/FuzzyTurtle.History -c Release --no-build > $csv
 if ($LASTEXITCODE -eq 0) {
   Get-Content $csv | dotnet run --project src/FuzzyTurtle --no-restore -- --replay-spy
 }
@@ -101,9 +101,10 @@ or commit the project to building them.
 
 The [CI workflow](.github/workflows/ci.yml) builds the full solution in
 Release mode, verifies formatting, runs xUnit tests and checks C# with
-CodeQL. The [Stryker configuration](stryker-config.json) requires a 100%
-mutation score. See [IBKR build checks](docs/ibkr.md#build-checks) for
-importer coverage.
+CodeQL. Run Stryker from each test project directory as shown in CI.
+The [Stryker configuration](stryker-config.json) requires a 100% mutation
+score for each target. See [IBKR build checks](docs/ibkr.md#build-checks)
+for coverage.
 
 Restore dependencies in locked mode with `dotnet restore --locked-mode`.
 When intentionally updating versions in [Directory.Packages.props](Directory.Packages.props),
@@ -113,5 +114,5 @@ the resulting `packages.lock.json` changes before committing them.
 ## Licensing
 
 Original FuzzyTurtle code is [MIT licensed](LICENSE) unless otherwise
-indicated. The IBKR client is GPL-3.0-or-later. See [third-party
-notices](THIRD-PARTY-NOTICES.md) for the combined importer's terms.
+indicated. The IBKR SDK is GPL-3.0-or-later. See [third-party
+notices](THIRD-PARTY-NOTICES.md) for the combined works' terms.

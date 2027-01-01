@@ -1,10 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <OutputType>Exe</OutputType>
-    <IsPackable>false</IsPackable>
-  </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../FuzzyTurtle/Bar.cs" />
     <ProjectReference Include="../../external/InteractiveBrokers/CSharpAPI.csproj" />
+    <InternalsVisibleTo Include="FuzzyTurtle.InteractiveBrokers.Tests" />
   </ItemGroup>
 </Project>
