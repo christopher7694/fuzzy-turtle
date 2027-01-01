@@ -6,7 +6,8 @@ namespace FuzzyTurtle.Tests;
 /// <summary>Exercises the offline replay through the console command.</summary>
 public sealed class SpyReplayTests
 {
-    private static string Replay(int count, bool narrowRange = false, string? date = null, int gapDays = 0)
+    private static string Replay(int count, bool narrowRange = false, string? date = null, int gapDays = 0,
+        int[]? holdingCloses = null)
     {
         using StringWriter csv = new(CultureInfo.InvariantCulture);
         for (int i = 0; i < count; i++)
@@ -16,6 +17,7 @@ public sealed class SpyReplayTests
                 < 21 => 100,
                 21 => 99,
                 22 => 101,
+                _ when holdingCloses is not null => holdingCloses[i - 23],
                 _ => 98
             };
             int open = i switch
@@ -65,14 +67,30 @@ public sealed class SpyReplayTests
     public void ReplaysRoundTrip()
     {
         const string expected = """
-            Dry run: 22 warm-up bars, 22 replay bars
-            1970-01-01T01:55:00.0000000+00:00 market 10 SPY close 101 EMA 100.040000/100.008264
-            1970-01-01T01:55:00.0000000+00:00 fill 10 SPY at 102.01 fee 0.00
-            1970-01-01T02:00:00.0000000+00:00 market -10 SPY close 98 EMA 99.632000/99.825695
-            1970-01-01T02:00:00.0000000+00:00 fill -10 SPY at 94.99 fee 0.03
+            Dry run: 22 warm-up bars, 3 replay bars
+            1970-01-01T00:05:00.0000000+00:00 market 10 SPY close 101 EMA 100.040000/100.008264
+            1970-01-01T00:05:00.0000000+00:00 equity 0.00 drawdown 0.00
+            1970-01-01T00:05:00.0000000+00:00 fill 10 SPY at 102.01 fee 0.00
+            1970-01-01T00:10:00.0000000+00:00 market -10 SPY close 98 EMA 99.632000/99.825695
+            1970-01-01T00:10:00.0000000+00:00 equity -40.10 drawdown 40.10
+            1970-01-01T00:10:00.0000000+00:00 fill -10 SPY at 94.99 fee 0.03
+            1970-01-01T00:15:00.0000000+00:00 equity -70.23 drawdown 70.23
+            Maximum drawdown 70.23 from equity peak 0.00
             Shares 0, pending 0, estimated fees 0.03, net P&L -70.23
             """;
-        Assert.Equal(expected + "\n", Replay(44));
+        Assert.Equal(expected.ReplaceLineEndings("\n") + "\n", Replay(25, date: "1970-01-01"));
+    }
+
+    /// <summary>A recovery and an equal decline from a higher peak preserve the first maximum.</summary>
+    [Fact]
+    public void TracksOpenPositionAcrossPeaks()
+    {
+        string report = Replay(28, date: "1970-01-01", holdingCloses: [104, 103, 105, 104, 105]);
+        Assert.Contains("equity 9.90 drawdown 10.00", report, StringComparison.Ordinal);
+        Assert.Contains("equity 19.90 drawdown 10.00", report, StringComparison.Ordinal);
+        Assert.EndsWith("equity 29.90 drawdown 0.00\n" +
+            "Maximum drawdown 10.00 from equity peak 19.90\n" +
+            "Shares 10, pending 0, estimated fees 0.00, net P&L 29.90\n", report, StringComparison.Ordinal);
     }
 
     /// <summary>Adverse slippage stays within the observed range of the fill bar.</summary>

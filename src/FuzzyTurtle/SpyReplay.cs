@@ -28,6 +28,10 @@ internal static class SpyReplay
         int shares = 0;
         decimal cash = 0;
         decimal fees = 0;
+        decimal equity = 0;
+        decimal peak = 0;
+        decimal maximumDrawdown = 0;
+        decimal referencePeak = 0;
         output.WriteLine(FormattableString.Invariant($"Dry run: {split} warm-up bars, {bars.Count - split} replay bars"));
         foreach (Bar bar in bars.Skip(split))
         {
@@ -51,11 +55,24 @@ internal static class SpyReplay
                 output.WriteLine(FormattableString.Invariant(
                     $"{bar.End:O} market {decision.Order.Shares} {bar.Symbol} close {bar.Close} EMA {decision.Fast:F6}/{decision.Slow:F6}"));
             }
+
+            equity = cash + (shares * bar.Close!.Value);
+            peak = Math.Max(peak, equity);
+            decimal drawdown = peak - equity;
+            if (drawdown > maximumDrawdown)
+            {
+                maximumDrawdown = drawdown;
+                referencePeak = peak;
+            }
+
+            output.WriteLine(FormattableString.Invariant(
+                $"{bar.End:O} equity {equity:F2} drawdown {drawdown:F2}"));
         }
 
-        decimal net = cash + (shares * bars[^1].Close!.Value);
         output.WriteLine(FormattableString.Invariant(
-            $"Shares {shares}, pending {pending?.Shares ?? 0}, estimated fees {fees:F2}, net P&L {net:F2}"));
+            $"Maximum drawdown {maximumDrawdown:F2} from equity peak {referencePeak:F2}"));
+        output.WriteLine(FormattableString.Invariant(
+            $"Shares {shares}, pending {pending?.Shares ?? 0}, estimated fees {fees:F2}, net P&L {equity:F2}"));
     }
 
     // 2026 Section 31 and FINRA activity fee estimates for ten-share sales.
