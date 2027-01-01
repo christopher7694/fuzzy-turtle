@@ -4,37 +4,38 @@ namespace FuzzyTurtle.InteractiveBrokers;
 
 internal static class Program
 {
-    private static async Task<int> Main()
+    private static async Task<int> Main(string[] args)
     {
         try
         {
-            History history = await DownloadAsync();
+            ImportRange range = ImportRange.Parse(args, DateTimeOffset.UtcNow);
+            (HistoricalSchedule schedule, IReadOnlyList<HistoricalBar> bars) = await DownloadAsync(range);
+            bool complete = range.Report(schedule, bars, Console.Error);
+            History history = new(range.End);
+            foreach (HistoricalBar bar in bars)
+            {
+                history.Add(bar.Start, bar.Open, bar.High, bar.Low, bar.Close, bar.Volume);
+            }
+
             history.Write(Console.Out);
-            return 0;
+            return complete ? 0 : 2;
         }
         catch (Exception exception) when (exception is InvalidOperationException or ArgumentException or FormatException
-            or OverflowException or IOException or InvalidDataException or SocketException or TimeoutException)
+            or OverflowException or IOException or InvalidDataException or SocketException or TimeoutException
+            or TimeZoneNotFoundException or InvalidTimeZoneException)
         {
             Console.Error.WriteLine(exception.Message);
             return 1;
         }
     }
 
-    private static async Task<History> DownloadAsync()
+    private static async Task<(HistoricalSchedule, IReadOnlyList<HistoricalBar>)> DownloadAsync(ImportRange range)
     {
-        // Keep the request outside the recent-data subscription window.
-        DateTimeOffset cutoff = DateTimeOffset.UtcNow.AddMinutes(-20);
         TimeSpan timeout = TimeSpan.FromSeconds(45);
         await using IbkrClient client = await IbkrClient.ConnectAsync(37, timeout);
         IbkrContract spy = await client.ResolveContractAsync(new Stock("SPY", "USD", "ARCA"), timeout);
-        IReadOnlyList<HistoricalBar> bars = await client.GetHistoricalBarsAsync(spy, cutoff, 5, timeout);
-
-        History history = new(cutoff);
-        foreach (HistoricalBar bar in bars)
-        {
-            history.Add(bar.Start, bar.Open, bar.High, bar.Low, bar.Close, bar.Volume);
-        }
-
-        return history;
+        HistoricalSchedule schedule = await client.GetHistoricalScheduleAsync(spy, range.End, range.Days, timeout);
+        IReadOnlyList<HistoricalBar> bars = await client.GetHistoricalRangeAsync(spy, range.Start, range.End, timeout);
+        return (schedule, bars);
     }
 }
