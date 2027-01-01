@@ -105,6 +105,13 @@ or after that date. Replay fails if no such bar exists. All earlier closes
 warm up the 9- and 21-period EMAs. Without a date, the first half of the
 rows (rounded down) serve as warm-up.
 
+Use `--compare-spy` in place of `--replay-spy` with the same optional UTC
+date to compare 5/13, 9/21 and 12/26 in that order. Each pair warms up on
+the same earlier rows and starts the held-out interval with no shares,
+pending orders or accumulated gains or losses. If history is short, each
+EMA continues to initialize during replay. The command prints a separate
+trace and summary for each pair without ranking them.
+
 Replay starts flat. When the fast EMA crosses above
 the slow EMA, the strategy proposes buying 10 shares if flat. A downward
 crossing while long proposes selling all 10. Equality preserves the last

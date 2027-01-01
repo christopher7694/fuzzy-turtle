@@ -2,7 +2,7 @@ namespace FuzzyTurtle;
 
 internal static class SpyReplay
 {
-    internal static void Run(TextReader input, TextWriter output, DateOnly? firstDate = null)
+    internal static void Run(TextReader input, TextWriter output, DateOnly? firstDate = null, bool compare = false)
     {
         List<Bar> bars = [];
         DateTimeOffset earliest = DateTimeOffset.MinValue;
@@ -23,7 +23,24 @@ internal static class SpyReplay
             : bars.Count / 2;
         ArgumentOutOfRangeException.ThrowIfNegative(split);
         ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(split, bars.Count);
-        EmaCrossoverStrategy strategy = new(bars.Take(split));
+        output.WriteLine(FormattableString.Invariant($"Dry run: {split} warm-up bars, {bars.Count - split} replay bars"));
+        IEnumerable<Bar> history = bars.Take(split);
+        IEnumerable<Bar> replay = bars.Skip(split);
+        if (!compare)
+        {
+            RunTrial(new(history), replay, output);
+            return;
+        }
+
+        foreach ((int fast, int slow) in new[] { (5, 13), (9, 21), (12, 26) })
+        {
+            output.WriteLine(FormattableString.Invariant($"EMA {fast}/{slow}"));
+            RunTrial(new(history, fast, slow), replay, output);
+        }
+    }
+
+    private static void RunTrial(EmaCrossoverStrategy strategy, IEnumerable<Bar> replay, TextWriter output)
+    {
         MarketOrderIntent? pending = null;
         int shares = 0;
         decimal cash = 0;
@@ -32,8 +49,7 @@ internal static class SpyReplay
         decimal peak = 0;
         decimal maximumDrawdown = 0;
         decimal referencePeak = 0;
-        output.WriteLine(FormattableString.Invariant($"Dry run: {split} warm-up bars, {bars.Count - split} replay bars"));
-        foreach (Bar bar in bars.Skip(split))
+        foreach (Bar bar in replay)
         {
             if (pending is not null)
             {
