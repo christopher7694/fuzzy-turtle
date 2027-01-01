@@ -24,9 +24,9 @@ minutes in the past to avoid the subscription window described in
 [IBKR error 2188](https://www.interactivebrokers.com/docs/tws-api/doc/error/codes).
 Availability depends on your data permissions.
 
-Follow the [IBKR license and SDK setup instructions](docs/ibkr.md) to
-build the importer. It requires the official Windows TWS API 10.45.01.
-The offline replay command and tests run without the SDK.
+After the locked restore above, run `dotnet build -c Release --no-restore`
+from the repository root. The solution builds the [IBKR client from source](docs/ibkr.md).
+Only the import command needs a running Gateway.
 
 Before running, verify that IB Gateway is in paper mode with read-only
 API access restricted to localhost on port 4002. Use shares for historical
@@ -99,7 +99,7 @@ or commit the project to building them.
 
 ## Development
 
-The [CI workflow](.github/workflows/ci.yml) builds the offline solution in
+The [CI workflow](.github/workflows/ci.yml) builds the full solution in
 Release mode, verifies formatting, runs xUnit tests and checks C# with
 CodeQL. The [Stryker configuration](stryker-config.json) requires a 100%
 mutation score. See [IBKR build checks](docs/ibkr.md#build-checks) for
@@ -109,3 +109,9 @@ Restore dependencies in locked mode with `dotnet restore --locked-mode`.
 When intentionally updating versions in [Directory.Packages.props](Directory.Packages.props),
 run `dotnet restore --force-evaluate -p:RestoreLockedMode=false` and review
 the resulting `packages.lock.json` changes before committing them.
+
+## Licensing
+
+Original FuzzyTurtle code is [MIT licensed](LICENSE) unless otherwise
+indicated. The IBKR client is GPL-3.0-or-later. See [third-party
+notices](THIRD-PARTY-NOTICES.md) for the combined importer's terms.

@@ -1,3 +1,9 @@
 * text=auto eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf
+external/InteractiveBrokers/client/** -text -whitespace
+external/InteractiveBrokers/proto/** -text -whitespace
+external/InteractiveBrokers/THIRD_PARTY_LICENSES/** -text
+external/InteractiveBrokers/LICENSE -text
+external/InteractiveBrokers/NOTICE -text
+external/InteractiveBrokers/API_VersionNum.txt -text
