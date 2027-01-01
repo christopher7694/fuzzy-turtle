@@ -62,6 +62,13 @@ public sealed class IbkrClient : IAsyncDisposable
         return callbacks.Requests.HistoryAsync(socket, contract, end, days, timeout, cancellationToken);
     }
 
+    /// <summary>Requests regular trading sessions and their Gateway time zone for a resolved contract.</summary>
+    public Task<HistoricalSchedule> GetHistoricalScheduleAsync(IbkrContract contract, DateTimeOffset end,
+        int days, TimeSpan timeout, CancellationToken cancellationToken = default)
+    {
+        return callbacks.Requests.ScheduleAsync(socket, contract, end, days, timeout, cancellationToken);
+    }
+
     /// <summary>Interrupts a blocked SDK read and waits for the message loop to exit.</summary>
     public ValueTask DisposeAsync()
     {
