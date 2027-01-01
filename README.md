@@ -18,9 +18,11 @@ Unsupported arguments, including `--live`, return exit code 2.
 
 ## Import SPY history from a paper Gateway
 
-The [IBKR importer](src/FuzzyTurtle.History) requests five days of
-regular-session SPY trades in five-minute bars. It ends the request 20
-minutes in the past to avoid the subscription window described in
+The [IBKR importer](src/FuzzyTurtle.History) requests regular-session SPY
+trades in five-minute bars. Supply two UTC dates in `yyyy-MM-dd` format.
+The range starts at midnight on the first date and excludes the second
+date. Omit both dates for the five days ending 20 minutes ago. Every
+range must end at least 20 minutes ago to avoid the subscription window described in
 [IBKR error 2188](https://www.interactivebrokers.com/docs/tws-api/doc/error/codes).
 Availability depends on your data permissions.
 
@@ -39,16 +41,24 @@ in your local application data directory.
 ```powershell
 $data = New-Item -ItemType Directory -Force -Path "$env:LOCALAPPDATA\FuzzyTurtle"
 $csv = Join-Path $data "spy-$([DateTime]::UtcNow.Ticks).csv"
-dotnet run --project src/FuzzyTurtle.History -c Release --no-build > $csv
+dotnet run --project src/FuzzyTurtle.History -c Release --no-build -- 2026-06-01 2026-06-15 > $csv
 if ($LASTEXITCODE -eq 0) {
   Get-Content $csv | dotnet run --project src/FuzzyTurtle --no-restore -- --replay-spy
 }
 ```
 
-The importer writes completed bars only after the request finishes.
-Check session coverage before replay. Missing intervals stay absent,
-so the next supplied bar can follow a gap. Keep downloads private and
-follow the data provider's terms for storage and reuse.
+The importer checks completed bars against the regular sessions IBKR
+returns. It writes CSV to standard output and coverage details to standard
+error. A session absent from the schedule and the bars can go undetected.
+
+- Exit code 0 means the bars match the supplied schedule.
+- Exit code 2 means bars are missing or unexpected. Inspect the reported
+  UTC timestamps before replay. The CSV retains unexpected bars and leaves
+  gaps unfilled. The example skips replay in this case.
+- Exit code 1 means the import failed. Conflicting bars, invalid rows and
+  ranges with no completed bars produce no CSV rows.
+
+Keep downloads private and follow the data provider's terms for storage and reuse.
 
 ## Replay SPY offline
 
