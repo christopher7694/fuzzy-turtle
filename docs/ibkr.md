@@ -20,10 +20,15 @@ application. CI never connects to a broker.
 
 ## Source provenance
 
-The Windows installer from [IBKR's download page](https://download2.interactivebrokers.com/installers/tws-api/index.html)
-was signed by Interactive Brokers Group, Inc. The release channel can
-change. For 1054.01 the SHA-256 of `tws-api-latest-windows-x64.exe` was
-`57213207015F1D7F916CBD3435D22CCBB764931214BD8ECA6AEF323CCEE2C213`.
+The [manifest](../external/InteractiveBrokers/upstream.json) records the
+SDK version and SHA-256 hashes of the Windows installer and upstream files.
+Run `./eng/Test-IbkrSource.ps1` in PowerShell 7 to repeat CI's offline
+check. It covers the client, schemas, version and license files. Our build
+project, settings and lockfile stay outside that inventory.
+
+On Windows, add `-Installer <path>` to verify the installer's hash and
+Interactive Brokers Group, Inc. signature. CI has no installer. A matching
+manifest alone cannot prove that a new export came from a signed installer.
 
 [IBKR announced GPL licensing from 10.49](https://www.interactivebrokers.com/docs/tws-api/changelog/2026/8/3).
 See [third-party notices](../THIRD-PARTY-NOTICES.md).
@@ -32,16 +37,25 @@ are separate. Keep downloads private.
 
 ## Reviewing an upgrade
 
-Verify the signature, release, installer hash, source headers and notices
-before importing. From the repository root, stage the source from an
-authorized Windows installation in a new directory.
+Obtain the Windows installer from [IBKR](https://download2.interactivebrokers.com/installers/tws-api/index.html).
+Check its signature and publisher before running it. Use the installation
+from that exact file. Stage a candidate in a new directory from the
+repository root. Adjust both input paths for your installation.
 
 ```powershell
-./eng/Export-IbkrSource.ps1 -SdkRoot 'C:\TWS API' -Destination artifacts/ibkr-review
+$installer = 'C:\Downloads\tws-api-latest-windows-x64.exe'
+./eng/Export-IbkrSource.ps1 -SdkRoot 'C:\TWS API' -Installer $installer -Destination artifacts/ibkr-review
+./eng/Test-IbkrSource.ps1 -Root artifacts/ibkr-review -Installer $installer
 git diff --no-index external/InteractiveBrokers/client artifacts/ibkr-review/client
 ```
 
-Compare every exported path with its counterpart under
+The exporter reports added, removed and modified paths. It highlights
+changes to notices and lines mentioning licensing, copyright, target
+frameworks and package references. Review the full diff, including new
+files and any omissions. The script checks required files and directory
+layout but cannot know which files a new release should contain.
+
+After review, copy the staged metadata and manifest to
 `external/InteractiveBrokers`. Replace the upstream directories as units
 to account for deleted files. Keep the repository build project and its
 settings. Review changes to dependencies and generated code. Update
