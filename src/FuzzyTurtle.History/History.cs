@@ -5,7 +5,9 @@ namespace FuzzyTurtle.InteractiveBrokers;
 internal sealed class History(DateTimeOffset cutoff)
 {
     private DateTimeOffset earliest;
-    private readonly List<string> rows = [];
+    private readonly List<Bar> bars = [];
+
+    internal IReadOnlyList<Bar> Bars => bars;
 
     internal void Add(DateTimeOffset start, double? open, double? high, double? low, double? close, decimal? volume)
     {
@@ -24,7 +26,7 @@ internal sealed class History(DateTimeOffset cutoff)
         earliest = bar.End;
         if (bar.End <= cutoff)
         {
-            rows.Add(FormattableString.Invariant($"{start:yyyy-MM-dd HH:mm:ss},{bar.Open},{bar.High},{bar.Low},{bar.Close},{bar.Volume}"));
+            bars.Add(bar);
         }
     }
 
@@ -34,16 +36,16 @@ internal sealed class History(DateTimeOffset cutoff)
         return decimal.Parse(value.ToString("R", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture);
     }
 
-    internal void Write(TextWriter output)
+    internal void Write(TextWriter output, IEnumerable<Bar>? prefix = null)
     {
-        if (rows.Count == 0)
+        if (Bars.Count == 0)
         {
             throw new InvalidOperationException("No completed bars received.");
         }
 
-        foreach (string row in rows)
+        foreach (Bar bar in (prefix ?? []).Concat(bars))
         {
-            output.WriteLine(row);
+            output.WriteLine(FormattableString.Invariant($"{bar.Start:yyyy-MM-dd HH:mm:ss},{bar.Open},{bar.High},{bar.Low},{bar.Close},{bar.Volume}"));
         }
     }
 }

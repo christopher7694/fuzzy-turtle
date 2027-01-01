@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace FuzzyTurtle;
 
 internal static class SpyReplay
@@ -10,7 +8,7 @@ internal static class SpyReplay
         DateTimeOffset earliest = DateTimeOffset.MinValue;
         while (input.ReadLine() is string line)
         {
-            Bar bar = Parse(line);
+            Bar bar = SpyCsv.Parse(line);
             if (bar.Start < earliest)
             {
                 throw new FormatException("Bars overlap or are out of order.");
@@ -61,19 +59,5 @@ internal static class SpyReplay
     private static decimal EstimateSaleFee(decimal proceeds, int quantity)
     {
         return Math.Ceiling(((proceeds * 0.0000206m) + (quantity * 0.000195m)) * 100m) / 100m;
-    }
-
-    private static Bar Parse(string line)
-    {
-        if (line.Split(',') is not [string time, string open, string high, string low, string close, string volume])
-        {
-            throw new FormatException("Expected six CSV fields.");
-        }
-
-        CultureInfo culture = CultureInfo.InvariantCulture;
-        DateTimeOffset start = DateTimeOffset.ParseExact(time, "yyyy-MM-dd HH:mm:ss", culture, DateTimeStyles.AssumeUniversal);
-        return new Bar("SPY", start, start.AddMinutes(5),
-            decimal.Parse(open, culture), decimal.Parse(high, culture), decimal.Parse(low, culture),
-            decimal.Parse(close, culture), long.Parse(volume, culture));
     }
 }

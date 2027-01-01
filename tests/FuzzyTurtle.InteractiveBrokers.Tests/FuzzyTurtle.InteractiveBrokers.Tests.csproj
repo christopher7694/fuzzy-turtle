@@ -4,6 +4,10 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/FuzzyTurtle/Bar.cs" />
+    <Compile Include="../../src/FuzzyTurtle/SpyCsv.cs" />
+    <Compile Include="../../src/FuzzyTurtle.History/History.cs" />
+    <Compile Include="../../src/FuzzyTurtle.History/HistoryUpdate.cs" />
     <Compile Include="../../src/FuzzyTurtle.History/ImportRange.cs" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" />
     <PackageReference Include="xunit.v3.mtp-v2" />

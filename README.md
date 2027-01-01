@@ -58,6 +58,28 @@ error. A session absent from the schedule and the bars can go undetected.
 - Exit code 1 means the import failed. Conflicting bars, invalid rows and
   ranges with no completed bars produce no CSV rows.
 
+### Extend a local SPY file
+
+Use the same start date and advance the exclusive UTC end date. Pass the
+path directly to the importer. Redirecting output to the file would
+truncate it before the importer reads it.
+
+```powershell
+$csv = Join-Path $data "spy.csv"
+dotnet run --project src/FuzzyTurtle.History -c Release --no-build -- --update $csv 2026-06-01 2026-06-15
+dotnet run --project src/FuzzyTurtle.History -c Release --no-build -- --update $csv 2026-06-01 2026-06-22
+```
+
+The first run creates the file if needed. All saved bars must fall inside
+the requested range. Downloads resume at midnight UTC on the last saved
+bar's date. The importer checks prices and volume for every saved bar on
+that date. It leaves earlier gaps and corrections alone.
+
+Coverage warnings (exit 2) and failures (exit 1) leave the file unchanged.
+On success, the importer writes a replacement beside the original and
+renames it into place only if there are new rows. Run one update at a time
+per file. Diagnostics go to standard error.
+
 Keep downloads private and follow the data provider's terms for storage and reuse.
 
 ## Replay SPY offline
