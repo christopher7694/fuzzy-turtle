@@ -78,6 +78,22 @@ internal sealed class GatewayRequests
     internal async Task<IReadOnlyList<HistoricalBar>> HistoryAsync(EClient socket, IbkrContract contract,
         DateTimeOffset end, int days, TimeSpan timeout, CancellationToken token)
     {
+        List<IBApi.Bar> bars = await RequestHistoryAsync<IBApi.Bar>(socket, contract, end, days, "5 mins", "TRADES",
+            timeout, token).ConfigureAwait(ConfigureAwaitOptions.None);
+        return bars.ConvertAll(ToHistoricalBar).AsReadOnly();
+    }
+
+    internal async Task<HistoricalSchedule> ScheduleAsync(EClient socket, IbkrContract contract,
+        DateTimeOffset end, int days, TimeSpan timeout, CancellationToken token)
+    {
+        List<ScheduleResponse> responses = await RequestHistoryAsync<ScheduleResponse>(socket, contract, end, days,
+            "1 day", "SCHEDULE", timeout, token).ConfigureAwait(ConfigureAwaitOptions.None);
+        return responses.Single().ToSchedule();
+    }
+
+    private Task<List<T>> RequestHistoryAsync<T>(EClient socket, IbkrContract contract, DateTimeOffset end,
+        int days, string barSize, string whatToShow, TimeSpan timeout, CancellationToken token)
+    {
         token.ThrowIfCancellationRequested();
         ArgumentNullException.ThrowIfNull(contract);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(contract.ContractId);
@@ -96,10 +112,9 @@ internal sealed class GatewayRequests
         };
         string cutoff = FormattableString.Invariant($"{end.UtcDateTime:yyyyMMdd-HH:mm:ss}");
         string duration = FormattableString.Invariant($"{days} D");
-        List<IBApi.Bar> bars = await CollectAsync<IBApi.Bar>(
-            id => socket.reqHistoricalData(id, query, cutoff, duration, "5 mins", "TRADES", 1, 2, false, []),
-            socket.cancelHistoricalData, timeout, token).ConfigureAwait(ConfigureAwaitOptions.None);
-        return bars.ConvertAll(ToHistoricalBar).AsReadOnly();
+        return CollectAsync<T>(
+            id => socket.reqHistoricalData(id, query, cutoff, duration, barSize, whatToShow, 1, 2, false, []),
+            socket.cancelHistoricalData, timeout, token);
     }
 
     private static HistoricalBar ToHistoricalBar(IBApi.Bar bar)

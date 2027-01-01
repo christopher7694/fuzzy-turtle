@@ -10,7 +10,7 @@ public sealed partial class GatewayTests
     private static readonly IbkrContract StockContract = new(123, "SPY", "USD", "SMART", "ARCA", "STK", "SPY");
     private static readonly DateTimeOffset Cutoff = new(2026, 1, 5, 16, 0, 0, TimeSpan.FromHours(-5));
 
-    private static async Task<int> HistoryRequestAsync(NetworkStream stream)
+    private static async Task<int> HistoryRequestAsync(NetworkStream stream, string size = "5 mins", string source = "TRADES")
     {
         byte[] bytes = await ReadAsync(stream);
         Assert.Equal(220, BinaryPrimitives.ReadInt32BigEndian(bytes));
@@ -24,8 +24,8 @@ public sealed partial class GatewayTests
         Assert.Equal("SPY", query.Contract.TradingClass);
         Assert.Equal("20260105-21:00:00", query.EndDateTime);
         Assert.Equal("3 D", query.Duration);
-        Assert.Equal("5 mins", query.BarSizeSetting);
-        Assert.Equal("TRADES", query.WhatToShow);
+        Assert.Equal(size, query.BarSizeSetting);
+        Assert.Equal(source, query.WhatToShow);
         Assert.True(query.UseRTH);
         Assert.Equal(2, query.FormatDate);
         Assert.False(query.KeepUpToDate);

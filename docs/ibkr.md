@@ -79,6 +79,33 @@ It validates the entire response before writing completed bars to CSV.
 Missing prices or volume fail the import. The library exposes no order
 operations.
 
+## Request historical trading schedules
+
+Use the same resolved contract, end time and duration as a bar request to
+ask for regular trading sessions. For example, run
+
+```csharp
+var schedule = await client.GetHistoricalScheduleAsync(
+    spy, DateTimeOffset.UtcNow.AddMinutes(-20), 5, TimeSpan.FromSeconds(45), cancellationToken);
+```
+
+`HistoricalSchedule` preserves the Gateway's reported range, time zone ID
+and ordered list of sessions. Each `TradingSession` carries the trading
+date assigned by IBKR, which can differ from the calendar date on which
+the session starts. The start and end use `DateTimeOffset`, so callers
+can compare them directly with UTC bar timestamps.
+
+The client uses the host's `TimeZoneInfo` database. It resolves `US/Eastern`
+through `America/New_York` and retains the original ID in the result.
+An unknown zone, an ambiguous or nonexistent local time, or a session
+whose end is at or before its start fails the request. The client leaves
+empty schedules empty. A schedule alone cannot establish trading activity
+or explain a missing bar.
+
+Schedules share request IDs, timeout handling and cancellation with
+historical bars. The schedule response completes the request in one
+callback.
+
 ## Build checks
 
 The [build project](../external/InteractiveBrokers/CSharpAPI.csproj) uses

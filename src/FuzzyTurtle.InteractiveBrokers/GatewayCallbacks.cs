@@ -26,6 +26,12 @@ internal sealed class GatewayCallbacks : DefaultEWrapper
         Requests.Complete(reqId);
     }
 
+    public override void historicalSchedule(int reqId, string startDateTime, string endDateTime, string timeZone, HistoricalSession[] sessions)
+    {
+        Requests.Add(reqId, new ScheduleResponse(startDateTime, endDateTime, timeZone, sessions));
+        Requests.Complete(reqId);
+    }
+
     private bool paper;
     private bool receivedId;
 
