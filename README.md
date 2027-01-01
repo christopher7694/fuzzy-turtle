@@ -116,6 +116,13 @@ The fill timestamp identifies the bar. Gaps advance neither average until
 another row arrives. Orders can carry across sessions. The final report
 marks open shares at the last close and leaves unfilled orders pending.
 
+Equity starts at zero and tracks cumulative net P&L in dollars. At each
+replay close, the simulator adds the closing value of open shares to cash
+after fills and fees. Pending orders have no effect. Drawdown measures how
+far equity has fallen from its highest value so far, including the starting
+zero. The summary gives the largest such decline and the peak from which
+it began. Ties use the first decline. Intrabar swings are excluded.
+
 The simulation assumes zero commission. For each ten-share sale it adds
 [$20.60 per million dollars of proceeds](https://www.sec.gov/rules-regulations/fee-rate-advisories/2026-2)
 and [$0.000195 per share](https://www.finra.org/sites/default/files/2024-11/sr-finra-2024-019.pdf#page=196),
