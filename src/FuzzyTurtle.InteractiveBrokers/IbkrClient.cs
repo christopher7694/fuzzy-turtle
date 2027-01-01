@@ -52,7 +52,14 @@ public sealed class IbkrClient : IAsyncDisposable
     /// <summary>Resolves one SMART-routed stock or ETF. Zero or multiple matches fail the request.</summary>
     public Task<IbkrContract> ResolveContractAsync(Stock stock, TimeSpan timeout, CancellationToken cancellationToken = default)
     {
-        return callbacks.Contracts.ResolveAsync(socket, stock, timeout, cancellationToken);
+        return callbacks.Requests.ResolveAsync(socket, stock, timeout, cancellationToken);
+    }
+
+    /// <summary>Requests five-minute regular-hours trades ending at the given instant, including any partial bar.</summary>
+    public Task<IReadOnlyList<HistoricalBar>> GetHistoricalBarsAsync(IbkrContract contract, DateTimeOffset end,
+        int days, TimeSpan timeout, CancellationToken cancellationToken = default)
+    {
+        return callbacks.Requests.HistoryAsync(socket, contract, end, days, timeout, cancellationToken);
     }
 
     /// <summary>Interrupts a blocked SDK read and waits for the message loop to exit.</summary>
@@ -82,7 +89,7 @@ public sealed class IbkrClient : IAsyncDisposable
         }
         finally
         {
-            callbacks.Contracts.Close();
+            callbacks.Requests.Close();
         }
     }
 
