@@ -1,4 +1,5 @@
 /artifacts/
+/external/InteractiveBrokers/
 **/[Bb]in/
 **/[Oo]bj/
 **/TestResults/

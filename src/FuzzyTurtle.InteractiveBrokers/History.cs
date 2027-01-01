@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace FuzzyTurtle;
+namespace FuzzyTurtle.InteractiveBrokers;
 
 internal sealed class History(DateTimeOffset cutoff)
 {
