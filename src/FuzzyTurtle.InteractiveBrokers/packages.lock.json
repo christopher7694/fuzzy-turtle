@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net11.0": {
+      "Google.Protobuf": {
+        "type": "Direct",
+        "requested": "[3.29.5, )",
+        "resolved": "3.29.5",
+        "contentHash": "lZDtRwpA8F42GFNAt1oj2AORxoGzXEmL4qVId9X7MYDFR26pQyDFhYgED5/njjSBHbK2mCV1xjN1XG1HJXtRmA=="
+      }
+    }
+  }
+}

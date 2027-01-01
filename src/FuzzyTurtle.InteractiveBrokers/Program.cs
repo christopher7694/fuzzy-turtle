@@ -1,7 +1,7 @@
 using System.Globalization;
 using IBApi;
 
-namespace FuzzyTurtle;
+namespace FuzzyTurtle.InteractiveBrokers;
 
 internal sealed class Program : DefaultEWrapper
 {

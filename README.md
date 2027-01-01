@@ -1,7 +1,7 @@
 # FuzzyTurtle
 
-FuzzyTurtle is a C# console application for offline strategy replay.
-It makes no broker connection.
+FuzzyTurtle replays strategies offline. A separate C# importer can retrieve
+historical SPY bars from a local IBKR paper Gateway.
 
 ## Run locally
 
@@ -16,31 +16,30 @@ dotnet run --project src/FuzzyTurtle --no-restore
 With no arguments or `--dry-run`, the app reports dry-run mode and exits.
 Unsupported arguments, including `--live`, return exit code 2.
 
-## Import SPY history from a paper Gateway (optional)
+## Import SPY history from a paper Gateway
 
-The separate [SpyHistory tool](tools/SpyHistory) requests five days of
+The [IBKR importer](src/FuzzyTurtle.InteractiveBrokers) requests five days of
 regular-session SPY trades in five-minute bars. It ends the request 20
 minutes in the past to avoid the subscription window described in
 [IBKR error 2188](https://www.interactivebrokers.com/docs/tws-api/doc/error/codes).
 Availability depends on your data permissions.
 
-Use the Windows TWS API 10.45.01 SDK with its C# binaries and sample
-dependencies. Set `TwsApiRoot` to the directory containing `source` and
-`samples`. The default is `artifacts/ib/TWS API`. The SDK is external to
-the solution. The offline tests exercise CSV conversion without the SDK.
+Follow the [IBKR license and SDK setup instructions](docs/ibkr.md) to
+build the importer. It requires the official Windows TWS API 10.45.01.
+The offline replay command and tests run without the SDK.
 
 Before running, verify that IB Gateway is in paper mode with read-only
 API access restricted to localhost on port 4002. Use shares for historical
 volume. The tool uses client ID 37 and checks that all account identifiers
 start with DU after connecting. It cannot verify the read-only setting.
 
-Run from the repository root in PowerShell 7.
+Run from the repository root in PowerShell 7 on Windows. The CSV stays
+in your local application data directory.
 
 ```powershell
-dotnet restore tools/SpyHistory --locked-mode
-dotnet build tools/SpyHistory --no-restore -c Release
-$csv = "artifacts/spy-$([DateTime]::UtcNow.Ticks).csv"
-dotnet artifacts/bin/SpyHistory/release/SpyHistory.dll > $csv
+$data = New-Item -ItemType Directory -Force -Path "$env:LOCALAPPDATA\FuzzyTurtle"
+$csv = Join-Path $data "spy-$([DateTime]::UtcNow.Ticks).csv"
+dotnet run --project src/FuzzyTurtle.InteractiveBrokers -c Release --no-build > $csv
 if ($LASTEXITCODE -eq 0) {
   Get-Content $csv | dotnet run --project src/FuzzyTurtle --no-restore -- --replay-spy
 }
@@ -100,9 +99,11 @@ or commit the project to building them.
 
 ## Development
 
-The [CI workflow](.github/workflows/ci.yml) builds in Release mode, verifies
-formatting, runs xUnit tests and checks C# with CodeQL. The
-[Stryker configuration](stryker-config.json) requires a 100% mutation score.
+The [CI workflow](.github/workflows/ci.yml) builds the offline solution in
+Release mode, verifies formatting, runs xUnit tests and checks C# with
+CodeQL. The [Stryker configuration](stryker-config.json) requires a 100%
+mutation score. See [IBKR build checks](docs/ibkr.md#build-checks) for
+importer coverage.
 
 Restore dependencies in locked mode with `dotnet restore --locked-mode`.
 When intentionally updating versions in [Directory.Packages.props](Directory.Packages.props),

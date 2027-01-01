@@ -27,6 +27,8 @@ jobs:
       - run: dotnet test --no-build --minimum-expected-tests 1
       - run: dotnet tool restore
       - run: dotnet stryker --output artifacts/stryker --skip-version-check
+      - name: Verify IBKR package lock and SDK rejection checks
+        run: pwsh -NoProfile -File eng/Test-IbkrBuild.ps1 -PublicChecksOnly
 
   codeql:
     name: CodeQL (C#)
