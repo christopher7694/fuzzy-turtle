@@ -24,6 +24,32 @@ account list with only DU prefixes. These checks cannot verify Gateway's
 read-only setting. Await `client.Disconnected` to observe session termination,
 including disposal. The client never reconnects automatically.
 
+## Resolve a stock or ETF
+
+Use a connected client to look up the symbol, currency and primary listing
+exchange. The client requests a SMART-routed stock contract. For example,
+to resolve SPY on the same connection, run
+
+```csharp
+var spy = await client.ResolveContractAsync(
+    new Stock("SPY", "USD", "ARCA"),
+    TimeSpan.FromSeconds(15),
+    cancellationToken);
+```
+
+The client waits for the end of the response. It returns an immutable
+`IbkrContract` with the contract ID, symbol, currency, exchange, primary
+exchange, security type and trading class. An empty or ambiguous result
+raises `InvalidOperationException`. A missing or nonpositive contract ID
+raises `InvalidDataException`. A request error from the Gateway raises
+`IbkrRequestException` with the request ID and numeric error code.
+
+Overlapping lookups have independent IDs. A timeout or cancellation stops
+the local wait. The client also sends a cancellation to Gateways that
+support it (protocol 215 or later). Late messages for retired IDs are
+ignored. A disconnect fails pending lookups and the caller must open a
+new connection. The client does not retry requests.
+
 The history command still owns its own connection. The library exposes
 no market data or order operations.
 
