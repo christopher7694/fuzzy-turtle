@@ -134,6 +134,39 @@ Schedules share request IDs, timeout handling and cancellation with
 historical bars. The schedule response completes the request in one
 callback.
 
+## Check historical coverage
+
+Compare a range with regular sessions for the same contract. Supply a
+schedule that covers the entire interval. For example, reuse the same
+end time for both requests.
+
+```csharp
+var end = DateTimeOffset.UtcNow.AddMinutes(-20);
+var start = end.AddDays(-14);
+var timeout = TimeSpan.FromSeconds(45);
+var schedule = await client.GetHistoricalScheduleAsync(spy, end, 14, timeout, cancellationToken);
+var bars = await client.GetHistoricalRangeAsync(spy, start, end, timeout,
+    cancellationToken: cancellationToken);
+var coverage = HistoricalCoverage.Analyze(schedule, bars, start, end);
+```
+
+`Analyze` works offline. It counts distinct five-minute intervals anchored
+at each session open that fit entirely inside both the session and the
+requested range. It compares all supplied bars with those intervals.
+
+- `Missing` lists expected starts with no observation.
+- `Unexpected` lists starts outside the expected set, including off-grid
+  times and bars outside the requested range.
+- `Conflicting` lists starts where observations differ. Identical copies
+  count once.
+- `IncompleteSessions` lists sessions with at least one missing or
+  conflicting expected start in the requested range.
+
+The timestamp lists are sorted in UTC. A bar with a missing field still
+counts as present. A missing bar tells us nothing about trading activity.
+The report cannot detect sessions omitted from the supplied schedule.
+An empty schedule yields zero expected bars.
+
 ## Build checks
 
 The [build project](../external/InteractiveBrokers/CSharpAPI.csproj) uses
