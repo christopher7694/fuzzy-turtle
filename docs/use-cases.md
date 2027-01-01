@@ -106,3 +106,16 @@ no trade.
 A completed bar prompts a market order for ten shares. The simulator uses
 the following bar to estimate the fill. If the input ends first, the order
 remains pending and the share count stays unchanged.
+
+## Run across a closed session
+
+The paper runner starts on a weekend, reports the closed market and waits.
+It buys one share during the next regular session. After an overnight
+Gateway restart, it confirms the holding before proposing the exit in the
+following session. Reconnecting never creates a second entry.
+
+## Distinguish an account adjustment from a trade
+
+An external adjustment changes account equity between two observations.
+The runner records both values. It calculates the strategy's realized
+result from its fills and reports any position mismatch separately.

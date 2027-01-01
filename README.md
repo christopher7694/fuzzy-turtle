@@ -1,7 +1,9 @@
 # FuzzyTurtle
 
 FuzzyTurtle replays strategies offline. A separate C# importer can retrieve
-historical SPY bars from a local IBKR paper Gateway.
+historical SPY bars from a local IBKR paper Gateway. The separate
+[paper runner](docs/paper.md) observes by default and can submit and
+cancel one-share SPY paper orders with explicit opt-in.
 
 ## Run locally
 
@@ -28,7 +30,7 @@ Availability depends on your data permissions.
 
 After the locked restore above, run `dotnet build -c Release --no-restore`
 from the repository root. The solution builds the [IBKR client from source](docs/ibkr.md).
-Only the import command needs a running Gateway.
+The importer and paper runner need Gateway. Offline replay runs without it.
 
 Before running, verify that IB Gateway is in paper mode with read-only
 API access restricted to localhost on port 4002. Use shares for historical
