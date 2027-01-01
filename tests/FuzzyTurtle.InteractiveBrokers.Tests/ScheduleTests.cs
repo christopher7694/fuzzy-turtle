@@ -6,6 +6,15 @@ namespace FuzzyTurtle.InteractiveBrokers.Tests;
 
 public sealed partial class GatewayTests
 {
+    /// <summary>Resolve the Gateway alias even on systems without legacy zone files.</summary>
+    [Theory]
+    [InlineData("US/Eastern", "America/New_York")]
+    [InlineData("Europe/London", "Europe/London")]
+    public void ResolvesZoneAlias(string reported, string canonical)
+    {
+        Assert.Equal(canonical, ScheduleResponse.CanonicalZoneId(reported));
+    }
+
     private static Wire.HistoricalSchedule Schedule(int id)
     {
         return new Wire.HistoricalSchedule
@@ -65,6 +74,19 @@ public sealed partial class GatewayTests
                     Assert.Equal(new TradingSession(new DateOnly(2026, 3, 9),
                         new DateTimeOffset(2026, 3, 8, 20, 0, 0, summer), schedule.End), second);
                 });
+        });
+    }
+
+    /// <summary>A bars end marker without a schedule cannot stand in for an empty schedule.</summary>
+    [Fact(Timeout = 10000)]
+    public async Task RejectsMissingSchedule()
+    {
+        await RunAsync(async (client, stream) =>
+        {
+            Task<HistoricalSchedule> result = client.GetHistoricalScheduleAsync(StockContract, Cutoff, 3, Limit, TestContext.Current.CancellationToken);
+            int id = await HistoryRequestAsync(stream, "1 day", "SCHEDULE");
+            await HistoryEndAsync(stream, id);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => result);
         });
     }
 

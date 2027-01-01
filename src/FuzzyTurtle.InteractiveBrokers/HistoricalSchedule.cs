@@ -12,9 +12,15 @@ public sealed record TradingSession(DateOnly TradingDate, DateTimeOffset Start, 
 
 internal sealed record ScheduleResponse(string Start, string End, string Zone, HistoricalSession[] Sessions)
 {
+    // Some Linux installations omit backward-compatible time zone aliases.
+    internal static string CanonicalZoneId(string id)
+    {
+        return id == "US/Eastern" ? "America/New_York" : id;
+    }
+
     internal HistoricalSchedule ToSchedule()
     {
-        TimeZoneInfo zone = TimeZoneInfo.FindSystemTimeZoneById(Zone);
+        TimeZoneInfo zone = TimeZoneInfo.FindSystemTimeZoneById(CanonicalZoneId(Zone));
         TradingSession[] sessions = Array.ConvertAll(Sessions, session =>
         {
             DateOnly date = DateOnly.ParseExact(session.RefDate, "yyyyMMdd", CultureInfo.InvariantCulture);

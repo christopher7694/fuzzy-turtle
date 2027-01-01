@@ -95,7 +95,8 @@ date assigned by IBKR, which can differ from the calendar date on which
 the session starts. The start and end use `DateTimeOffset`, so callers
 can compare them directly with UTC bar timestamps.
 
-The client resolves the Gateway's zone using `TimeZoneInfo` on the host.
+The client uses the host's `TimeZoneInfo` database. It resolves `US/Eastern`
+through `America/New_York` and retains the original ID in the result.
 An unknown zone, an ambiguous or nonexistent local time, or a session
 whose end is at or before its start fails the request. The client leaves
 empty schedules empty. A schedule alone cannot establish trading activity
