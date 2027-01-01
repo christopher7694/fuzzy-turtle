@@ -7,6 +7,26 @@ No SDK download, installer, code generator or Gateway is needed to build.
 See [importing SPY history](../README.md#import-spy-history-from-a-paper-gateway)
 for the local paper connection.
 
+## Paper connection
+
+The [client library](../src/FuzzyTurtle.InteractiveBrokers) connects only
+to 127.0.0.1 on port 4002. Confirm paper mode and read-only API access in
+Gateway before connecting. Use a positive client ID unique to the session.
+
+```csharp
+await using var client = await IbkrClient.ConnectAsync(
+    38, TimeSpan.FromSeconds(15), cancellationToken);
+```
+
+The timeout and cancellation token apply to connection setup, including
+the handshake. The client waits for the next valid ID and a nonempty
+account list with only DU prefixes. These checks cannot verify Gateway's
+read-only setting. Await `client.Disconnected` to observe session termination,
+including disposal. The client never reconnects automatically.
+
+The history command still owns its own connection. The library exposes
+no market data or order operations.
+
 ## Build checks
 
 The [build project](../external/InteractiveBrokers/CSharpAPI.csproj) uses
@@ -15,8 +35,9 @@ The original multi-target project in `client/` is kept for reference.
 Build and CodeQL compile the same solution. The upstream project treats
 warnings as errors and has its own build and editor settings. Formatting
 excludes the original client files so updates can be compared byte for byte.
-The offline tests exercise CSV conversion. Stryker targets the replay
-application. CI never connects to a broker.
+Offline tests exercise CSV conversion and use a simulated Gateway on an
+ephemeral loopback port. Stryker targets the replay application and client
+library separately. CI never connects to a broker.
 
 ## Source provenance
 

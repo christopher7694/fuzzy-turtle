@@ -28,7 +28,10 @@ jobs:
       - run: dotnet format --verify-no-changes --no-restore --exclude external/InteractiveBrokers/client
       - run: dotnet test --no-build --minimum-expected-tests 1
       - run: dotnet tool restore
-      - run: dotnet stryker --output artifacts/stryker --skip-version-check
+      - run: dotnet stryker --config-file ../../stryker-config.json --output ../../artifacts/stryker --skip-version-check
+        working-directory: tests/FuzzyTurtle.Tests
+      - run: dotnet stryker --config-file ../../stryker-config.json --output ../../artifacts/stryker-client --skip-version-check
+        working-directory: tests/FuzzyTurtle.InteractiveBrokers.Tests
 
   codeql:
     name: CodeQL (C#)

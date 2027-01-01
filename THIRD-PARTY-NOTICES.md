@@ -15,9 +15,10 @@ are used here. Google.Protobuf uses the [BSD 3-Clause license](external/Interact
 The [upstream license files](external/InteractiveBrokers/THIRD_PARTY_LICENSES)
 are included for reference.
 
-The importer links with this client. The combined importer is distributed
-under GPL-3.0-or-later. FuzzyTurtle's independently authored files remain
+The history importer and connection library link with this client.
+The combined works are distributed under GPL-3.0-or-later.
+FuzzyTurtle's independently authored files remain
 available separately under MIT. The offline replay program has no IBKR
-dependency. If redistributing the combined binary, preserve the notices
+dependency. If redistributing either combined binary, preserve the notices
 and license and provide corresponding source as required by the GPL,
 including [build instructions](docs/ibkr.md) and build files.

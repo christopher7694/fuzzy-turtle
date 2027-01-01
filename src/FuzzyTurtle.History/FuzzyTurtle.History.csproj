@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>FuzzyTurtle.InteractiveBrokers</RootNamespace>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../FuzzyTurtle/Bar.cs" />
+    <ProjectReference Include="../../external/InteractiveBrokers/CSharpAPI.csproj" />
+  </ItemGroup>
+</Project>
