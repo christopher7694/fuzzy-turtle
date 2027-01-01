@@ -30,6 +30,10 @@ public sealed class ProgramTests
     [Theory]
     [InlineData("--live")]
     [InlineData("--unknown")]
+    [InlineData("--replay-spy", "2026-02-29")]
+    [InlineData("--replay-spy", "2026-1-1")]
+    [InlineData("--replay-spy", "2026-01-01", "extra")]
+    [InlineData("--unknown", "2026-01-01")]
     [InlineData("--dry-run", "--live")]
     public void RejectsUnsupportedArguments(params string[] args)
     {
@@ -38,7 +42,7 @@ public sealed class ProgramTests
 
         Assert.Equal(2, Program.Run(args, output, error, TextReader.Null));
         Assert.Empty(output.ToString());
-        Assert.Equal("Only dry runs are supported. Usage: FuzzyTurtle [--dry-run | --replay-spy]" + Environment.NewLine,
+        Assert.Equal("Only dry runs are supported. Usage: FuzzyTurtle [--dry-run | --replay-spy [yyyy-MM-dd]]" + Environment.NewLine,
             error.ToString());
     }
 }

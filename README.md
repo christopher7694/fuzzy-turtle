@@ -96,12 +96,16 @@ the format.
 In PowerShell, run
 
 ```powershell
-Get-Content spy.csv | dotnet run --project src/FuzzyTurtle --no-restore -- --replay-spy
+Get-Content spy.csv | dotnet run --project src/FuzzyTurtle --no-restore -- --replay-spy 2026-06-08
 ```
 
-Select sessions before replay. The app reads the file into memory and
-uses the first half of the rows (rounded down) to warm up 9- and 21-period
-EMAs of closing prices. Replay starts flat. When the fast EMA crosses above
+Select sessions before replay. The app reads the file into memory. Supply
+a UTC date (`yyyy-MM-dd`) to start replay at the first bar that starts on
+or after that date. Replay fails if no such bar exists. All earlier closes
+warm up the 9- and 21-period EMAs. Without a date, the first half of the
+rows (rounded down) serve as warm-up.
+
+Replay starts flat. When the fast EMA crosses above
 the slow EMA, the strategy proposes buying 10 shares if flat. A downward
 crossing while long proposes selling all 10. Equality preserves the last
 strict relationship.
