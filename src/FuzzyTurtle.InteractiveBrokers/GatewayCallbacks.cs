@@ -4,16 +4,26 @@ namespace FuzzyTurtle.InteractiveBrokers;
 
 internal sealed class GatewayCallbacks : DefaultEWrapper
 {
-    internal ContractRequests Contracts { get; } = new();
+    internal GatewayRequests Requests { get; } = new();
 
     public override void contractDetails(int reqId, ContractDetails contractDetails)
     {
-        Contracts.Add(reqId, contractDetails.Contract);
+        Requests.Add(reqId, contractDetails.Contract);
     }
 
     public override void contractDetailsEnd(int reqId)
     {
-        Contracts.Complete(reqId);
+        Requests.Complete(reqId);
+    }
+
+    public override void historicalData(int reqId, IBApi.Bar bar)
+    {
+        Requests.Add(reqId, bar);
+    }
+
+    public override void historicalDataEnd(int reqId, string start, string end)
+    {
+        Requests.Complete(reqId);
     }
 
     private bool paper;
@@ -56,7 +66,7 @@ internal sealed class GatewayCallbacks : DefaultEWrapper
     {
         if (id > 0 && Ready.Task.IsCompletedSuccessfully)
         {
-            Contracts.Fail(id, errorCode);
+            Requests.Fail(id, errorCode);
         }
         else if (errorCode is not (2104 or 2106 or 2107 or 2108 or 2158))
         {

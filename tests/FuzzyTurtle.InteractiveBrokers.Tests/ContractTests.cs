@@ -9,7 +9,7 @@ using Wire = IBApi.protobuf;
 namespace FuzzyTurtle.InteractiveBrokers.Tests;
 
 /// <summary>Interleaves contract callbacks through the real SDK using a synthetic Protobuf peer.</summary>
-public sealed class ContractTests
+public sealed partial class GatewayTests
 {
     private static readonly Stock Spy = new("SPY", "USD", "ARCA");
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(5);
@@ -94,7 +94,7 @@ public sealed class ContractTests
     [Fact]
     public void RejectsIdOverflow()
     {
-        Assert.Throws<OverflowException>(() => ContractRequests.NextId(int.MaxValue));
+        Assert.Throws<OverflowException>(() => GatewayRequests.NextId(int.MaxValue));
     }
 
     /// <summary>Request errors, late callbacks and duplicate completion cannot affect another lookup.</summary>
@@ -251,7 +251,7 @@ public sealed class ContractTests
             foreach (Task<IbkrContract> request in new[] { first, second })
             {
                 IOException error = await Assert.ThrowsAsync<IOException>(() => request);
-                Assert.Equal("Gateway disconnected during contract resolution.", error.Message);
+                Assert.Equal("Gateway disconnected during request.", error.Message);
             }
 
             await Assert.ThrowsAsync<ObjectDisposedException>(() => client.ResolveContractAsync(Spy, Limit, TestContext.Current.CancellationToken));

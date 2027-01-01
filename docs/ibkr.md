@@ -50,8 +50,31 @@ support it (protocol 215 or later). Late messages for retired IDs are
 ignored. A disconnect fails pending lookups and the caller must open a
 new connection. The client does not retry requests.
 
-The history command still owns its own connection. The library exposes
-no market data or order operations.
+## Request historical bars
+
+Use the resolved contract to request five-minute trades during regular
+trading hours. The client converts the end time to UTC at second precision.
+The duration is a positive number of days.
+
+```csharp
+var bars = await client.GetHistoricalBarsAsync(
+    spy, DateTimeOffset.UtcNow, 5, TimeSpan.FromSeconds(45), cancellationToken);
+```
+
+Each request returns a read-only list in Gateway order after the end
+marker. An empty response returns an empty list. The client neither fills
+gaps nor drops a potentially incomplete last bar. Each `HistoricalBar`
+contains a UTC start time, open, high, low, close, volume, weighted average
+price and trade count. The SDK reports omitted stock prices as zero, so
+the client treats zero prices as unknown. Missing measurements are null.
+
+History and contract lookups share a request ID sequence. A timeout or
+cancellation sends a history cancellation and retires that ID. Gateway
+request errors raise `IbkrRequestException` without returning partial data.
+The client makes one request per call, with no retries or streaming updates.
+
+The history command still owns its own connection and filters completed
+bars for CSV output. The library exposes no order operations.
 
 ## Build checks
 
