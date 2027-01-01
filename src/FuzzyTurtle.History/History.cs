@@ -7,15 +7,20 @@ internal sealed class History(DateTimeOffset cutoff)
     private DateTimeOffset earliest;
     private readonly List<string> rows = [];
 
-    internal void Add(long seconds, double open, double high, double low, double close, decimal volume)
+    internal void Add(DateTimeOffset start, double? open, double? high, double? low, double? close, decimal? volume)
     {
-        DateTimeOffset start = DateTimeOffset.FromUnixTimeSeconds(seconds);
-        if (seconds % 300 != 0 || start < earliest || volume != decimal.Truncate(volume))
+        if (open is null || high is null || low is null || close is null || volume is null)
+        {
+            throw new FormatException("Expected all four prices and volume for each SPY bar.");
+        }
+
+        start = start.ToUniversalTime();
+        if (start.Ticks % TimeSpan.FromMinutes(5).Ticks != 0 || start < earliest || volume != decimal.Truncate(volume.Value))
         {
             throw new FormatException("Expected ordered five-minute bars and whole-share volume.");
         }
 
-        Bar bar = new("SPY", start, start.AddMinutes(5), Price(open), Price(high), Price(low), Price(close), (long)volume);
+        Bar bar = new("SPY", start, start.AddMinutes(5), Price(open.Value), Price(high.Value), Price(low.Value), Price(close.Value), (long)volume.Value);
         earliest = bar.End;
         if (bar.End <= cutoff)
         {

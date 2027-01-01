@@ -6,6 +6,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../FuzzyTurtle/Bar.cs" />
-    <ProjectReference Include="../../external/InteractiveBrokers/CSharpAPI.csproj" />
+    <ProjectReference Include="../FuzzyTurtle.InteractiveBrokers/FuzzyTurtle.InteractiveBrokers.csproj" />
   </ItemGroup>
 </Project>

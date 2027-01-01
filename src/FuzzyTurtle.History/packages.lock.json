@@ -8,6 +8,12 @@
           "Google.Protobuf": "[3.36.2, )"
         }
       },
+      "fuzzyturtle.interactivebrokers": {
+        "type": "Project",
+        "dependencies": {
+          "CSharpAPI": "[1.0.0, )"
+        }
+      },
       "Google.Protobuf": {
         "type": "CentralTransitive",
         "requested": "[3.36.2, )",
