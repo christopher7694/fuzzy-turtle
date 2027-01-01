@@ -73,8 +73,11 @@ cancellation sends a history cancellation and retires that ID. Gateway
 request errors raise `IbkrRequestException` without returning partial data.
 The client makes one request per call, with no retries or streaming updates.
 
-The history command still owns its own connection and filters completed
-bars for CSV output. The library exposes no order operations.
+The [history command](../src/FuzzyTurtle.History) uses this client to
+resolve SPY and download five days of trades ending 20 minutes in the past.
+It validates the entire response before writing completed bars to CSV.
+Missing prices or volume fail the import. The library exposes no order
+operations.
 
 ## Build checks
 
