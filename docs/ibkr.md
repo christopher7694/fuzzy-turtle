@@ -16,7 +16,7 @@ headers in the same release's `EClient.cs` and `DefaultEWrapper.cs` refer
 to IBKR's non-commercial or commercial license. We have no confirmation
 that the installer text allows redistribution or use on hosted runners.
 Check with IBKR before either use. See also IBKR's
-[third-party integration guidance](https://ibkrcampus.com/docs/third-party-integrations/prospective-third-party-integrations).
+[third-party integration guidance](https://www.interactivebrokers.com/docs/third-party-integrations/prospective-third-party-integrations).
 
 Keep the SDK and importer build outputs private. The output directory
 contains a copy of the SDK DLL. Never publish it as a CI artifact, package
