@@ -2,33 +2,9 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
-    <TwsApiVersion>10.45.01</TwsApiVersion>
-    <TwsApiSha256>4720EC65189794A22AA43D78D5DADB3DE3E1D675FA2A71541FDBD4BE9BF176AB</TwsApiSha256>
-    <TwsApiDirectory Condition="'$(TwsApiDirectory)' == ''">$(MSBuildThisFileDirectory)../../external/InteractiveBrokers/$(TwsApiVersion)</TwsApiDirectory>
-    <TwsApiAssembly>$(TwsApiDirectory)/CSharpAPI.dll</TwsApiAssembly>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../FuzzyTurtle/Bar.cs" />
-    <Reference Include="CSharpAPI" HintPath="$(TwsApiAssembly)" />
-    <PackageReference Include="Google.Protobuf" />
+    <ProjectReference Include="../../external/InteractiveBrokers/CSharpAPI.csproj" />
   </ItemGroup>
-
-  <Target Name="InstallTwsApi">
-    <Error Condition="'$(TwsApiRoot)' == ''" Text="Set TwsApiRoot to the official Windows SDK installation. See docs/ibkr.md." />
-    <PropertyGroup>
-      <SourceAssembly>$(TwsApiRoot)/source/CSharpClient/client/bin/Release/net8.0/CSharpAPI.dll</SourceAssembly>
-    </PropertyGroup>
-    <VerifyFileHash File="$(SourceAssembly)" Algorithm="SHA256" Hash="$(TwsApiSha256)" />
-    <Copy SourceFiles="$(SourceAssembly)" DestinationFiles="$(TwsApiAssembly)" />
-  </Target>
-
-  <Target Name="VerifyTwsApi" BeforeTargets="ResolveAssemblyReferences">
-    <Error Condition="!Exists('$(TwsApiAssembly)')" Code="IBKR001"
-           Text="Missing TWS API $(TwsApiVersion) at $(TwsApiAssembly). See docs/ibkr.md for setup." />
-    <GetFileHash Files="$(TwsApiAssembly)" Algorithm="SHA256">
-      <Output TaskParameter="Hash" PropertyName="ActualTwsApiSha256" />
-    </GetFileHash>
-    <Error Condition="'$(ActualTwsApiSha256)' != '$(TwsApiSha256)'" Code="IBKR002"
-           Text="Unexpected CSharpAPI.dll. Use the official TWS API $(TwsApiVersion) net8.0 assembly described in docs/ibkr.md." />
-  </Target>
 </Project>

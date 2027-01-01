@@ -1,0 +1,6 @@
+<Project>
+  <!-- Keep upstream source independent of FuzzyTurtle's source conventions. -->
+  <PropertyGroup>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)../../artifacts</ArtifactsPath>
+  </PropertyGroup>
+</Project>

@@ -1,4 +1,6 @@
 <Solution>
+  <Project Path="external/InteractiveBrokers/CSharpAPI.csproj" />
+  <Project Path="src/FuzzyTurtle.InteractiveBrokers/FuzzyTurtle.InteractiveBrokers.csproj" />
   <Project Path="src/FuzzyTurtle/FuzzyTurtle.csproj" />
   <Project Path="tests/FuzzyTurtle.Tests/FuzzyTurtle.Tests.csproj" />
 </Solution>
