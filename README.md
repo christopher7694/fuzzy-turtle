@@ -16,6 +16,41 @@ dotnet run --project src/FuzzyTurtle --no-restore
 With no arguments or `--dry-run`, the app reports dry-run mode and exits.
 Unsupported arguments, including `--live`, return exit code 2.
 
+## Import SPY history from a paper Gateway (optional)
+
+The separate [SpyHistory tool](tools/SpyHistory) requests five days of
+regular-session SPY trades in five-minute bars. It ends the request 20
+minutes in the past to avoid the subscription window described in
+[IBKR error 2188](https://www.interactivebrokers.com/docs/tws-api/doc/error/codes).
+Availability depends on your data permissions.
+
+Use the Windows TWS API 10.45.01 SDK with its C# binaries and sample
+dependencies. Set `TwsApiRoot` to the directory containing `source` and
+`samples`. The default is `artifacts/ib/TWS API`. The SDK is external to
+the solution. The offline tests exercise CSV conversion without the SDK.
+
+Before running, verify that IB Gateway is in paper mode with read-only
+API access restricted to localhost on port 4002. Use shares for historical
+volume. The tool uses client ID 37 and checks that all account identifiers
+start with DU after connecting. It cannot verify the read-only setting.
+
+Run from the repository root in PowerShell 7.
+
+```powershell
+dotnet restore tools/SpyHistory --locked-mode
+dotnet build tools/SpyHistory --no-restore -c Release
+$csv = "artifacts/spy-$([DateTime]::UtcNow.Ticks).csv"
+dotnet artifacts/bin/SpyHistory/release/SpyHistory.dll > $csv
+if ($LASTEXITCODE -eq 0) {
+  Get-Content $csv | dotnet run --project src/FuzzyTurtle --no-restore -- --replay-spy
+}
+```
+
+The importer writes completed bars only after the request finishes.
+Check session coverage before replay. Missing intervals stay absent,
+so the next supplied bar can follow a gap. Keep downloads private and
+follow the data provider's terms for storage and reuse.
+
 ## Replay SPY offline
 
 Supply a headerless CSV of completed five-minute SPY bars in chronological
