@@ -79,6 +79,34 @@ It validates the entire response before writing completed bars to CSV.
 Missing prices or volume fail the import. The library exposes no order
 operations.
 
+## Retrieve a range of historical bars
+
+Use `GetHistoricalRangeAsync` for five-minute regular-session trades over
+an explicit interval. For example, request the last 14 days up to a
+delayed cutoff.
+
+```csharp
+var end = DateTimeOffset.UtcNow.AddMinutes(-20);
+var range = await client.GetHistoricalRangeAsync(
+    spy, end.AddDays(-14), end, TimeSpan.FromSeconds(45),
+    cancellationToken: cancellationToken);
+```
+
+The range includes bars that start at or after the requested start and
+finish at or before the end. The client sorts by start time, collapses
+identical observations and raises `InvalidDataException` if two bars at
+the same time disagree. Gaps stay absent. A successful result does not
+guarantee full session coverage.
+
+Each call requests five days at a time, advancing up to four days per
+page even when the response is empty. It waits one second between pages.
+This pacing applies only within one range call. The timeout applies to
+each request. Cancellation interrupts a pending request or the wait
+between pages. Errors stop retrieval without returning partial results.
+
+Pass an optional `IProgress<DateTimeOffset>` as `progress` to receive each
+merged page's UTC end time. The client holds the range in memory.
+
 ## Request historical trading schedules
 
 Use the same resolved contract, end time and duration as a bar request to
