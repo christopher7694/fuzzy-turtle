@@ -8,10 +8,13 @@ namespace FuzzyTurtle.InteractiveBrokers;
 public sealed class IbkrClient : IAsyncDisposable
 {
     private readonly TcpClient transport = new();
-    private readonly Handshake handshake = new();
+    private readonly GatewayCallbacks callbacks = new();
+    private readonly EReaderMonitorSignal signal = new();
+    private readonly GatewaySocket socket;
 
     private IbkrClient(int port, int clientId)
     {
+        socket = new GatewaySocket(callbacks, signal, transport);
         Disconnected = Task.Factory.StartNew(
             () => Run(port, clientId), CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
     }
@@ -36,7 +39,7 @@ public sealed class IbkrClient : IAsyncDisposable
         IbkrClient client = new(port, clientId);
         try
         {
-            await client.handshake.Ready.Task.WaitAsync(timeout, cancellationToken).ConfigureAwait(ConfigureAwaitOptions.None);
+            await client.callbacks.Ready.Task.WaitAsync(timeout, cancellationToken).ConfigureAwait(ConfigureAwaitOptions.None);
             return client;
         }
         catch
@@ -44,6 +47,12 @@ public sealed class IbkrClient : IAsyncDisposable
             await client.Disconnect().ConfigureAwait(ConfigureAwaitOptions.None);
             throw;
         }
+    }
+
+    /// <summary>Resolves one SMART-routed stock or ETF. Zero or multiple matches fail the request.</summary>
+    public Task<IbkrContract> ResolveContractAsync(Stock stock, TimeSpan timeout, CancellationToken cancellationToken = default)
+    {
+        return callbacks.Contracts.ResolveAsync(socket, stock, timeout, cancellationToken);
     }
 
     /// <summary>Interrupts a blocked SDK read and waits for the message loop to exit.</summary>
@@ -64,34 +73,36 @@ public sealed class IbkrClient : IAsyncDisposable
         try
         {
             connection.Connect(IPAddress.Loopback, port);
-            ReadMessages(connection.GetStream(), port, clientId);
-            handshake.Ready.TrySetException(handshake.Failure ?? new IOException("Gateway disconnected during handshake."));
+            ReadMessages(port, clientId);
+            callbacks.Ready.TrySetException(callbacks.Failure ?? new IOException("Gateway disconnected during handshake."));
         }
         catch (Exception error)
         {
-            handshake.Ready.TrySetException(error);
+            callbacks.Ready.TrySetException(error);
+        }
+        finally
+        {
+            callbacks.Contracts.Close();
         }
     }
 
-    private void ReadMessages(Stream stream, int port, int clientId)
+    private void ReadMessages(int port, int clientId)
     {
-        EReaderMonitorSignal signal = new();
-        GatewaySocket socket = new(handshake, signal, stream);
         socket.eConnect(IPAddress.Loopback.ToString(), port, clientId);
         EReader reader = new(socket, signal);
         // Read and dispatch on one worker so disposal can await the entire SDK loop.
-        while (handshake.Failure is null && reader.putMessageToQueue())
+        while (callbacks.Failure is null && reader.putMessageToQueue())
         {
             reader.processMsgs();
         }
     }
 
-    private sealed class GatewaySocket(Handshake callbacks, EReaderSignal signal, Stream stream)
+    private sealed class GatewaySocket(GatewayCallbacks callbacks, EReaderSignal signal, TcpClient transport)
         : EClientSocket(callbacks, signal)
     {
         protected override Stream createClientStream(string host, int port)
         {
-            return stream;
+            return transport.GetStream();
         }
     }
 }
