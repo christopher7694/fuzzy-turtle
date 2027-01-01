@@ -74,7 +74,9 @@ request errors raise `IbkrRequestException` without returning partial data.
 The client makes one request per call, with no retries or streaming updates.
 
 The [history command](../src/FuzzyTurtle.History) uses this client to
-resolve SPY and download five days of trades ending 20 minutes in the past.
+resolve SPY. By default it downloads five days of trades ending 20 minutes
+in the past. Explicit UTC dates also support
+[incremental updates](../README.md#extend-a-local-spy-file).
 It validates the entire response before writing completed bars to CSV.
 Missing prices or volume fail the import. The library exposes no order
 operations.

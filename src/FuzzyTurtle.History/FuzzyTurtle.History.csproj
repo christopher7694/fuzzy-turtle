@@ -5,6 +5,7 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../FuzzyTurtle/SpyCsv.cs" />
     <Compile Include="../FuzzyTurtle/Bar.cs" />
     <ProjectReference Include="../FuzzyTurtle.InteractiveBrokers/FuzzyTurtle.InteractiveBrokers.csproj" />
   </ItemGroup>

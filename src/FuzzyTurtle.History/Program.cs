@@ -8,20 +8,20 @@ internal static class Program
     {
         try
         {
+            if (args is ["--update", string path, string start, string end])
+            {
+                ImportRange update = ImportRange.Parse([start, end], DateTimeOffset.UtcNow);
+                return await HistoryUpdate.RunAsync(path, update, DownloadAsync, Console.Error);
+            }
+
             ImportRange range = ImportRange.Parse(args, DateTimeOffset.UtcNow);
             (HistoricalSchedule schedule, IReadOnlyList<HistoricalBar> bars) = await DownloadAsync(range);
             bool complete = range.Report(schedule, bars, Console.Error);
-            History history = new(range.End);
-            foreach (HistoricalBar bar in bars)
-            {
-                history.Add(bar.Start, bar.Open, bar.High, bar.Low, bar.Close, bar.Volume);
-            }
-
-            history.Write(Console.Out);
+            HistoryUpdate.ConvertBars(range, bars).Write(Console.Out);
             return complete ? 0 : 2;
         }
         catch (Exception exception) when (exception is InvalidOperationException or ArgumentException or FormatException
-            or OverflowException or IOException or InvalidDataException or SocketException or TimeoutException
+            or OverflowException or UnauthorizedAccessException or IOException or InvalidDataException or SocketException or TimeoutException
             or TimeZoneNotFoundException or InvalidTimeZoneException)
         {
             Console.Error.WriteLine(exception.Message);
