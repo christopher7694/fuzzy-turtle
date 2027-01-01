@@ -4,9 +4,17 @@ namespace FuzzyTurtle.InteractiveBrokers;
 public static class HistoricalRanges
 {
     /// <summary>Return ordered bars wholly inside [start, end). Report each successful page's end time.</summary>
-    public static async Task<IReadOnlyList<HistoricalBar>> GetHistoricalRangeAsync(this IbkrClient client,
+    public static Task<IReadOnlyList<HistoricalBar>> GetHistoricalRangeAsync(this IbkrClient client,
         IbkrContract contract, DateTimeOffset start, DateTimeOffset end, TimeSpan pageTimeout,
         IProgress<DateTimeOffset>? progress = null, CancellationToken cancellationToken = default)
+    {
+        return GetHistoricalRangeAsync(client, contract, start, end, pageTimeout, Task.Delay, progress, cancellationToken);
+    }
+
+    internal static async Task<IReadOnlyList<HistoricalBar>> GetHistoricalRangeAsync(this IbkrClient client,
+        IbkrContract contract, DateTimeOffset start, DateTimeOffset end, TimeSpan pageTimeout,
+        Func<TimeSpan, CancellationToken, Task> delay, IProgress<DateTimeOffset>? progress = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(client);
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(end, start);
@@ -26,7 +34,7 @@ public static class HistoricalRanges
             }
 
             cursor = pageEnd;
-            await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken).ConfigureAwait(ConfigureAwaitOptions.None);
+            await delay(TimeSpan.FromSeconds(1), cancellationToken).ConfigureAwait(ConfigureAwaitOptions.None);
         }
     }
 
